@@ -23,38 +23,75 @@ const CY = 910;
 const RADIUS = 290;
 
 const CARD_WIDTH = 400;
-const CARD_MIN_HEIGHT = 170;
+const CARD_HEIGHT = 174;
 
-// True circle positions: North, East, South, West
 const NODE_POSITIONS = [
-  { x: CX, y: CY - RADIUS }, // Action (top)
-  { x: CX + RADIUS, y: CY }, // Risk (right)
-  { x: CX, y: CY + RADIUS }, // Reward (bottom)
-  { x: CX - RADIUS, y: CY }, // Repeat (left)
+  { x: CX, y: CY - RADIUS }, // North: Action (540, 620)
+  { x: CX + RADIUS, y: CY }, // East: Risk (830, 910)
+  { x: CX, y: CY + RADIUS }, // South: Reward (540, 1200)
+  { x: CX - RADIUS, y: CY }, // West: Repeat (250, 910)
 ];
 
-// Clockwise arc angle ranges in degrees (0° = East, 90° = South, 180° = West, -90°/270° = North)
-// Gaps leave clean breathing room outside each box border so arrowheads never overlap.
-const ARCS = [
-  { startDeg: -60, endDeg: -26 },  // Action -> Risk
-  { startDeg: 26, endDeg: 60 },    // Risk -> Reward
-  { startDeg: 120, endDeg: 154 },  // Reward -> Repeat
-  { startDeg: 206, endDeg: 240 },  // Repeat -> Action
+const HW = CARD_WIDTH / 2;  // 200
+const HH = CARD_HEIGHT / 2; // 87
+const END_GAP = 22;         // Clean gap before arrowhead meets next box
+
+type Point = { x: number; y: number };
+type BezierCurve = { p0: Point; p1: Point; p2: Point };
+
+// Quadratic Bezier curves starting at the midpoint of each outgoing box edge
+// and curving cleanly to just outside the midpoint of the next box's incoming edge.
+const CURVES: BezierCurve[] = [
+  // Action (right-mid) -> Risk (top-mid)
+  {
+    p0: { x: NODE_POSITIONS[0].x + HW, y: NODE_POSITIONS[0].y },
+    p1: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[0].y },
+    p2: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y - HH - END_GAP },
+  },
+  // Risk (bottom-mid) -> Reward (right-mid)
+  {
+    p0: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y + HH },
+    p1: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[2].y },
+    p2: { x: NODE_POSITIONS[2].x + HW + END_GAP, y: NODE_POSITIONS[2].y },
+  },
+  // Reward (left-mid) -> Repeat (bottom-mid)
+  {
+    p0: { x: NODE_POSITIONS[2].x - HW, y: NODE_POSITIONS[2].y },
+    p1: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[2].y },
+    p2: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y + HH + END_GAP },
+  },
+  // Repeat (top-mid) -> Action (left-mid)
+  {
+    p0: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y - HH },
+    p1: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[0].y },
+    p2: { x: NODE_POSITIONS[0].x - HW - END_GAP, y: NODE_POSITIONS[0].y },
+  },
 ];
 
-function polarToCartesian(deg: number) {
-  const rad = (deg * Math.PI) / 180;
+function evalQuad(c: BezierCurve, t: number): Point {
+  const mt = 1 - t;
   return {
-    x: CX + RADIUS * Math.cos(rad),
-    y: CY + RADIUS * Math.sin(rad),
+    x: mt * mt * c.p0.x + 2 * mt * t * c.p1.x + t * t * c.p2.x,
+    y: mt * mt * c.p0.y + 2 * mt * t * c.p1.y + t * t * c.p2.y,
   };
 }
 
-function describeArc(startDeg: number, endDeg: number) {
-  const start = polarToCartesian(startDeg);
-  const end = polarToCartesian(endDeg);
-  const largeArcFlag = endDeg - startDeg <= 180 ? '0' : '1';
-  return `M ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+function evalQuadAngleDeg(c: BezierCurve, t: number): number {
+  const mt = 1 - t;
+  const dx = 2 * mt * (c.p1.x - c.p0.x) + 2 * t * (c.p2.x - c.p1.x);
+  const dy = 2 * mt * (c.p1.y - c.p0.y) + 2 * t * (c.p2.y - c.p1.y);
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+}
+
+function partialQuadPath(c: BezierCurve, tEnd: number): string {
+  const segments = 24;
+  const pts: string[] = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = (tEnd * i) / segments;
+    const p = evalQuad(c, t);
+    pts.push(`${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+  }
+  return pts.join(' ');
 }
 
 export const FlowchartVideo: React.FC<FlowchartProps> = ({
@@ -117,7 +154,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* Animated Circular SVG Arrows + Moving Arrowheads */}
+      {/* Animated SVG Arrows originating from box edge midpoints */}
       <svg
         width={1080}
         height={1920}
@@ -139,7 +176,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           </filter>
         </defs>
 
-        {ARCS.map((arc, i) => {
+        {CURVES.map((curve, i) => {
           const startFrame = i * 30;
           const endFrame = startFrame + 30;
 
@@ -150,26 +187,22 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           if (progress <= 0.01) return null;
 
-          const currentDeg =
-            arc.startDeg + (arc.endDeg - arc.startDeg) * progress;
-          const tip = polarToCartesian(currentDeg);
-          // Tangent direction moving clockwise along the circle
-          const headAngleDeg = currentDeg + 90;
+          const tip = evalQuad(curve, progress);
+          const angle = evalQuadAngleDeg(curve, progress);
 
           return (
             <g key={i} filter="url(#glow)">
               <path
-                d={describeArc(arc.startDeg, currentDeg)}
+                d={partialQuadPath(curve, progress)}
                 fill="none"
                 stroke="#38bdf8"
                 strokeWidth={10}
                 strokeLinecap="round"
               />
-              {/* Arrowhead rides the exact tip of the drawing line */}
               <polygon
                 points="14,0 -12,-11 -12,11"
                 fill="#38bdf8"
-                transform={`translate(${tip.x}, ${tip.y}) rotate(${headAngleDeg})`}
+                transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
             </g>
           );
@@ -180,7 +213,6 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
-        // Action bounces in immediately; Risk/Reward/Repeat bounce in as each arrow arrives
         const appearFrame = i === 0 ? 0 : i * 30 - 2;
         const bounce = spring({
           frame: Math.max(0, frame - appearFrame),
@@ -196,14 +228,14 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             key={i}
             style={{
               position: 'absolute',
-              left: pos.x - CARD_WIDTH / 2,
-              top: pos.y - CARD_MIN_HEIGHT / 2,
+              left: pos.x - HW,
+              top: pos.y - HH,
               width: CARD_WIDTH,
-              minHeight: CARD_MIN_HEIGHT,
+              height: CARD_HEIGHT,
               backgroundColor: 'rgba(15, 23, 42, 0.94)',
               border: '4px solid #38bdf8',
               borderRadius: 24,
-              padding: '22px 24px',
+              padding: '18px 22px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',

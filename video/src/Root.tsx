@@ -18,7 +18,7 @@ export const RemotionRoot: React.FC = () => {
     <Composition
       id="FlowchartVideo"
       component={FlowchartVideo}
-      durationInFrames={210}
+      durationInFrames={270}
       fps={30}
       width={1080}
       height={1920}
