@@ -55,6 +55,8 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
+          RECORD_ID=$(jq -r '.record_id // "manual-test"' video/payload.json 2>/dev/null || echo "manual-test")
+          TITLE=$(jq -r '.title // "Flowchart"' video/payload.json 2>/dev/null || echo "Flowchart")
           curl -F "file1=@video/out/flowchart.mp4" \
-               -F 'content=Rendered 9:16 flowchart video is ready!' \
+               -F "content=**$TITLE** is ready for review! Reply with \`approve $RECORD_ID\` to publish. (ID: \`$RECORD_ID\`)" \
                "$DISCORD_WEBHOOK_URL"
