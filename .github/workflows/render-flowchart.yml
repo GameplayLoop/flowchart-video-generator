@@ -1,0 +1,60 @@
+name: Render Flowchart Video
+
+on:
+  push:
+    paths:
+      - 'flowcharts/*.json'
+  workflow_dispatch:
+    inputs:
+      props_path:
+        description: 'Path to flowchart JSON file'
+        required: true
+        default: 'video/input.json'
+  repository_dispatch:
+    types: [render-flowchart]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: video/package-lock.json
+
+      - name: Install dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Render 9:16 MP4 with Remotion
+        working-directory: video
+        env:
+          PROPS_FILE: ${{ github.event.inputs.props_path || 'input.json' }}
+        run: |
+          mkdir -p out
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            echo '${{ toJSON(github.event.client_payload) }}' > payload.json
+            npx remotion render src/index.ts FlowchartVideo out/flowchart.mp4 --props=payload.json
+          else
+            npx remotion render src/index.ts FlowchartVideo out/flowchart.mp4 --props="$PROPS_FILE"
+          fi
+
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowchart-video
+          path: video/out/flowchart.mp4
+
+      - name: Send MP4 back to Discord (optional)
+        if: env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -F "file1=@video/out/flowchart.mp4" \
+               -F 'content=Rendered 9:16 flowchart video is ready!' \
+               "$DISCORD_WEBHOOK_URL"
