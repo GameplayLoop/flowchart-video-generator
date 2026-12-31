@@ -18,26 +18,44 @@ export type FlowchartProps = {
   steps: LoopStep[];
 };
 
-const CARD_WIDTH = 440;
-const CARD_MIN_HEIGHT = 176;
+const CX = 540;
+const CY = 910;
+const RADIUS = 290;
 
+const CARD_WIDTH = 400;
+const CARD_MIN_HEIGHT = 170;
+
+// True circle positions: North, East, South, West
 const NODE_POSITIONS = [
-  { x: 540, y: 540 }, // North: Action
-  { x: 820, y: 900 }, // East: Risk
-  { x: 540, y: 1260 }, // South: Reward
-  { x: 260, y: 900 }, // West: Repeat
+  { x: CX, y: CY - RADIUS }, // Action (top)
+  { x: CX + RADIUS, y: CY }, // Risk (right)
+  { x: CX, y: CY + RADIUS }, // Reward (bottom)
+  { x: CX - RADIUS, y: CY }, // Repeat (left)
 ];
 
-// Clockwise quadratic Bezier curves connecting N -> E -> S -> W -> N
-const ARROW_PATHS = [
-  'M 760 540 Q 820 540 820 800',  // Action -> Risk
-  'M 820 1000 Q 820 1260 760 1260', // Risk -> Reward
-  'M 320 1260 Q 260 1260 260 1000', // Reward -> Repeat
-  'M 260 800 Q 260 540 320 540',   // Repeat -> Action
+// Clockwise arc angle ranges in degrees (0° = East, 90° = South, 180° = West, -90°/270° = North)
+// Gaps leave clean breathing room outside each box border so arrowheads never overlap.
+const ARCS = [
+  { startDeg: -60, endDeg: -26 },  // Action -> Risk
+  { startDeg: 26, endDeg: 60 },    // Risk -> Reward
+  { startDeg: 120, endDeg: 154 },  // Reward -> Repeat
+  { startDeg: 206, endDeg: 240 },  // Repeat -> Action
 ];
 
-// Rough path lengths for stroke-dash animation (overestimating slightly avoids clipping)
-const ARROW_LENGTH = 360;
+function polarToCartesian(deg: number) {
+  const rad = (deg * Math.PI) / 180;
+  return {
+    x: CX + RADIUS * Math.cos(rad),
+    y: CY + RADIUS * Math.sin(rad),
+  };
+}
+
+function describeArc(startDeg: number, endDeg: number) {
+  const start = polarToCartesian(startDeg);
+  const end = polarToCartesian(endDeg);
+  const largeArcFlag = endDeg - startDeg <= 180 ? '0' : '1';
+  return `M ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+}
 
 export const FlowchartVideo: React.FC<FlowchartProps> = ({
   title,
@@ -65,11 +83,11 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         color: '#ffffff',
       }}
     >
-      {/* Top Safe Zone: Title & Subtitle */}
+      {/* Top Safe Zone: Game Title & Subtitle */}
       <div
         style={{
           position: 'absolute',
-          top: 160,
+          top: 170,
           width: '100%',
           textAlign: 'center',
           padding: '0 60px',
@@ -99,7 +117,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* Animated SVG Clockwise Arrows */}
+      {/* Animated Circular SVG Arrows + Moving Arrowheads */}
       <svg
         width={1080}
         height={1920}
@@ -112,18 +130,8 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         }}
       >
         <defs>
-          <marker
-            id="arrowhead"
-            markerWidth="10"
-            markerHeight="10"
-            refX="6"
-            refY="5"
-            orient="auto"
-          >
-            <polygon points="0 0, 10 5, 0 10" fill="#38bdf8" />
-          </marker>
           <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" result="coloredBlur" />
+            <feGaussianBlur stdDeviation="5" result="coloredBlur" />
             <feMerge>
               <feMergeNode in="coloredBlur" />
               <feMergeNode in="SourceGraphic" />
@@ -131,7 +139,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           </filter>
         </defs>
 
-        {ARROW_PATHS.map((d, i) => {
+        {ARCS.map((arc, i) => {
           const startFrame = i * 30;
           const endFrame = startFrame + 30;
 
@@ -140,43 +148,48 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             extrapolateRight: 'clamp',
           });
 
-          const dashOffset = ARROW_LENGTH * (1 - progress);
-          const showHead = progress > 0.05;
+          if (progress <= 0.01) return null;
+
+          const currentDeg =
+            arc.startDeg + (arc.endDeg - arc.startDeg) * progress;
+          const tip = polarToCartesian(currentDeg);
+          // Tangent direction moving clockwise along the circle
+          const headAngleDeg = currentDeg + 90;
 
           return (
-            <path
-              key={i}
-              d={d}
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth={10}
-              strokeLinecap="round"
-              strokeDasharray={ARROW_LENGTH}
-              strokeDashoffset={dashOffset}
-              markerEnd={showHead ? 'url(#arrowhead)' : undefined}
-              filter="url(#glow)"
-              opacity={progress > 0 ? 1 : 0}
-            />
+            <g key={i} filter="url(#glow)">
+              <path
+                d={describeArc(arc.startDeg, currentDeg)}
+                fill="none"
+                stroke="#38bdf8"
+                strokeWidth={10}
+                strokeLinecap="round"
+              />
+              {/* Arrowhead rides the exact tip of the drawing line */}
+              <polygon
+                points="14,0 -12,-11 -12,11"
+                fill="#38bdf8"
+                transform={`translate(${tip.x}, ${tip.y}) rotate(${headAngleDeg})`}
+              />
+            </g>
           );
         })}
       </svg>
 
-      {/* Four Uniform Widened Nodes */}
+      {/* Four Uniform Widened Nodes with Bounce-In */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
-        // Gentle highlight pulse when the incoming arrow arrives
-        const arriveFrame = i === 0 ? 0 : i * 30;
-        const pulse = spring({
-          frame: Math.max(0, frame - arriveFrame),
+        // Action bounces in immediately; Risk/Reward/Repeat bounce in as each arrow arrives
+        const appearFrame = i === 0 ? 0 : i * 30 - 2;
+        const bounce = spring({
+          frame: Math.max(0, frame - appearFrame),
           fps,
-          config: { damping: 12, stiffness: 120 },
+          config: { damping: 10, stiffness: 140, mass: 0.7 },
         });
-        const isActive = frame >= arriveFrame;
-        const scale = isActive ? interpolate(pulse, [0, 1], [1.0, 1.04]) : 1;
-        const shadowOpacity = isActive
-          ? interpolate(pulse, [0, 1], [0.25, 0.55])
-          : 0.2;
+
+        const opacity = frame >= appearFrame ? Math.min(1, bounce * 1.4) : 0;
+        const scale = frame >= appearFrame ? bounce : 0;
 
         return (
           <div
@@ -190,14 +203,15 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               backgroundColor: 'rgba(15, 23, 42, 0.94)',
               border: '4px solid #38bdf8',
               borderRadius: 24,
-              padding: '22px 26px',
+              padding: '22px 24px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              boxShadow: `0 0 28px rgba(56, 189, 248, ${shadowOpacity})`,
+              boxShadow: '0 0 28px rgba(56, 189, 248, 0.35)',
+              opacity,
               transform: `scale(${scale})`,
             }}
           >
@@ -214,7 +228,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 26,
+                fontSize: 25,
                 fontWeight: 500,
                 color: '#e2e8f0',
                 lineHeight: 1.3,

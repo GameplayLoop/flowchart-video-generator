@@ -1,5 +1,5 @@
 {
-  "title": "The Core Gameplay Loop",
+  "title": "Hades",
   "nodes": [
     { "id": "1", "label": "Explore", "sublabel": "Find resources", "x": 540, "y": 420 },
     { "id": "2", "label": "Craft & Upgrade", "sublabel": "Build better gear", "x": 540, "y": 820 },
