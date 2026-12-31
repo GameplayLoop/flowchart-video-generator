@@ -27,86 +27,39 @@ const CARD_HEIGHT = 172;
 const HW = CARD_WIDTH / 2;  // 195
 const HH = CARD_HEIGHT / 2; // 86
 
-// Four true-circle positions: North, East, South, West
+// Four card centers sitting symmetrically on the exact circle (radius = R)
 const NODE_POSITIONS = [
-  { x: CX, y: CY - R }, // Action (top)
-  { x: CX + R, y: CY }, // Risk (right)
-  { x: CX, y: CY + R }, // Reward (bottom)
-  { x: CX - R, y: CY }, // Repeat (left)
+  { x: CX, y: CY - R }, // North: Action
+  { x: CX + R, y: CY }, // East: Risk
+  { x: CX, y: CY + R }, // South: Reward
+  { x: CX - R, y: CY }, // West: Repeat
 ];
 
-// Clean gap before the arrowhead touches the next box border
-const END_GAP = 32;
+// True circular arc radius passing cleanly through the outer edge midpoints
+const ARROW_R = 335;
 
-// Starting points (exact midpoint of outgoing edge) and ending points (just outside incoming edge midpoint)
+// Clockwise angle ranges in degrees (0° = East, 90° = South, 180° = West, -90° = North)
+// Every arc uses the exact same constant radius ARROW_R so the 4 arrows form a true circle.
 const ARCS = [
-  // Action (right-mid) -> Risk (top-mid)
-  {
-    start: { x: NODE_POSITIONS[0].x + HW, y: NODE_POSITIONS[0].y },
-    end: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y - HH - END_GAP },
-  },
-  // Risk (bottom-mid) -> Reward (right-mid)
-  {
-    start: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y + HH },
-    end: { x: NODE_POSITIONS[2].x + HW + END_GAP, y: NODE_POSITIONS[2].y },
-  },
-  // Reward (left-mid) -> Repeat (bottom-mid)
-  {
-    start: { x: NODE_POSITIONS[2].x - HW, y: NODE_POSITIONS[2].y },
-    end: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y + HH + END_GAP },
-  },
-  // Repeat (top-mid) -> Action (left-mid)
-  {
-    start: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y - HH },
-    end: { x: NODE_POSITIONS[0].x - HW - END_GAP, y: NODE_POSITIONS[0].y },
-  },
+  { startDeg: -60, endDeg: -26 }, // Action -> Risk
+  { startDeg: 26, endDeg: 60 },   // Risk -> Reward
+  { startDeg: 120, endDeg: 154 }, // Reward -> Repeat
+  { startDeg: 206, endDeg: 240 }, // Repeat -> Action
 ];
 
-// Compute a smooth circular arc centered near (CX, CY) by interpolating polar angle and radius
-function getArcPoint(
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-  t: number
-) {
-  const a1 = Math.atan2(start.y - CY, start.x - CX);
-  let a2 = Math.atan2(end.y - CY, end.x - CX);
-  if (a2 < a1) a2 += Math.PI * 2; // Always sweep clockwise
-
-  const r1 = Math.hypot(start.x - CX, start.y - CY);
-  const r2 = Math.hypot(end.x - CX, end.y - CY);
-
-  const angle = a1 + (a2 - a1) * t;
-  const radius = r1 + (r2 - r1) * t;
-
+function polarPoint(deg: number) {
+  const rad = (deg * Math.PI) / 180;
   return {
-    x: CX + radius * Math.cos(angle),
-    y: CY + radius * Math.sin(angle),
+    x: CX + ARROW_R * Math.cos(rad),
+    y: CY + ARROW_R * Math.sin(rad),
   };
 }
 
-function buildArcPath(
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-  tEnd: number
-): string {
-  const steps = 32;
-  const pts: string[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const p = getArcPoint(start, end, (tEnd * i) / steps);
-    pts.push(`${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-
-function getArcTangentDeg(
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-  t: number
-): number {
-  const eps = 0.01;
-  const pPrev = getArcPoint(start, end, Math.max(0, t - eps));
-  const pNext = getArcPoint(start, end, Math.min(1, t + eps));
-  return (Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x) * 180) / Math.PI;
+function buildTrueArcPath(startDeg: number, endDeg: number): string {
+  const start = polarPoint(startDeg);
+  const end = polarPoint(endDeg);
+  const largeArc = endDeg - startDeg <= 180 ? '0' : '1';
+  return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${ARROW_R} ${ARROW_R} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 }
 
 export const FlowchartVideo: React.FC<FlowchartProps> = ({
@@ -169,7 +122,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows + Bold Moving Arrowheads */}
+      {/* True Constant-Radius Circular SVG Arrows + Bold Moving Arrowheads */}
       <svg
         width={1080}
         height={1920}
@@ -202,19 +155,22 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           if (progress <= 0.01) return null;
 
-          const tip = getArcPoint(arc.start, arc.end, progress);
-          const angle = getArcTangentDeg(arc.start, arc.end, progress);
+          const currentDeg =
+            arc.startDeg + (arc.endDeg - arc.startDeg) * progress;
+          const tip = polarPoint(currentDeg);
+          // Exact tangent angle for clockwise travel along a true circle
+          const angle = currentDeg + 90;
 
           return (
             <g key={i} filter="url(#glow)">
               <path
-                d={buildArcPath(arc.start, arc.end, progress)}
+                d={buildTrueArcPath(arc.startDeg, currentDeg)}
                 fill="none"
                 stroke="#38bdf8"
                 strokeWidth={14}
                 strokeLinecap="butt"
               />
-              {/* Bold, flared triangle arrowhead matching the mockup */}
+              {/* Bold, flared triangle arrowhead riding the exact circle tangent */}
               <polygon
                 points="28,0 -14,-22 -6,0 -14,22"
                 fill="#38bdf8"
