@@ -42,9 +42,9 @@ const ARROW_R = 335;
 // Every arc uses the exact same constant radius ARROW_R so the 4 arrows form a true circle.
 const ARCS = [
   { startDeg: -56, endDeg: -22 }, // Action -> Risk
-  { startDeg: 14, endDeg: 54 },   // Risk -> Reward (pulled back slightly)
+  { startDeg: 14, endDeg: 50 },   // Risk -> Reward (pulled back from 54)
   { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 234 }, // Repeat -> Action (pulled back slightly)
+  { startDeg: 194, endDeg: 230 }, // Repeat -> Action (pulled back from 234)
 ];
 
 function polarPoint(deg: number) {
