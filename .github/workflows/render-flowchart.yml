@@ -35,10 +35,11 @@ jobs:
         working-directory: video
         env:
           PROPS_FILE: ${{ github.event.inputs.props_path || 'input.json' }}
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
         run: |
           mkdir -p out
           if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
-            echo '${{ toJSON(github.event.client_payload) }}' > payload.json
+            printf '%s\n' "$CLIENT_PAYLOAD" > payload.json
             npx remotion render src/index.ts FlowchartVideo out/flowchart.mp4 --props=payload.json
           else
             npx remotion render src/index.ts FlowchartVideo out/flowchart.mp4 --props="$PROPS_FILE"
