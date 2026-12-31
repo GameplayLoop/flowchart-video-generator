@@ -7,136 +7,240 @@ import {
   useVideoConfig,
 } from 'remotion';
 
-export type NodeItem = {
-  id: string;
-  label: string;
-  sublabel?: string;
-  x: number;
-  y: number;
-};
-
-export type EdgeItem = {
-  from: string;
-  to: string;
-};
+export interface LoopStep {
+  title: string;
+  description: string;
+}
 
 export type FlowchartProps = {
   title: string;
-  nodes: NodeItem[];
-  edges: EdgeItem[];
+  subtitle?: string;
+  steps: LoopStep[];
 };
 
-export const FlowchartVideo: React.FC<FlowchartProps> = ({ title, nodes, edges }) => {
+const CARD_WIDTH = 440;
+const CARD_MIN_HEIGHT = 176;
+
+const NODE_POSITIONS = [
+  { x: 540, y: 540 }, // North: Action
+  { x: 820, y: 900 }, // East: Risk
+  { x: 540, y: 1260 }, // South: Reward
+  { x: 260, y: 900 }, // West: Repeat
+];
+
+// Clockwise quadratic Bezier curves connecting N -> E -> S -> W -> N
+const ARROW_PATHS = [
+  'M 760 540 Q 820 540 820 800',  // Action -> Risk
+  'M 820 1000 Q 820 1260 760 1260', // Risk -> Reward
+  'M 320 1260 Q 260 1260 260 1000', // Reward -> Repeat
+  'M 260 800 Q 260 540 320 540',   // Repeat -> Action
+];
+
+// Rough path lengths for stroke-dash animation (overestimating slightly avoids clipping)
+const ARROW_LENGTH = 360;
+
+export const FlowchartVideo: React.FC<FlowchartProps> = ({
+  title,
+  subtitle = 'Core Gameplay Loop',
+  steps,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-  const framesPerStep = 28; // stagger delay between steps
-
-  const titleOpacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: 'clamp' });
+  const safeSteps =
+    steps && steps.length >= 4
+      ? steps.slice(0, 4)
+      : [
+          { title: 'Action', description: 'Clear rooms with fast combos & dashes' },
+          { title: 'Risk', description: 'Low healing; dying ends the run' },
+          { title: 'Reward', description: 'Collect boons, obols & gems' },
+          { title: 'Repeat', description: 'Upgrade & try another escape' },
+        ];
 
   return (
     <AbsoluteFill
       style={{
         background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        color: '#f8fafc',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        color: '#ffffff',
       }}
     >
-      {/* Title */}
+      {/* Top Safe Zone: Title & Subtitle */}
       <div
         style={{
           position: 'absolute',
-          top: 120,
+          top: 160,
           width: '100%',
           textAlign: 'center',
-          fontSize: 64,
-          fontWeight: 800,
           padding: '0 60px',
-          opacity: titleOpacity,
+          boxSizing: 'border-box',
         }}
       >
-        {title}
+        <div
+          style={{
+            fontSize: 82,
+            fontWeight: 800,
+            letterSpacing: '-0.02em',
+            lineHeight: 1.05,
+            color: '#f8fafc',
+          }}
+        >
+          {title}
+        </div>
+        <div
+          style={{
+            fontSize: 36,
+            fontWeight: 500,
+            color: '#94a3b8',
+            marginTop: 14,
+          }}
+        >
+          {subtitle}
+        </div>
       </div>
 
-      {/* Animated SVG Edges */}
+      {/* Animated SVG Clockwise Arrows */}
       <svg
-        width="1080"
-        height="1920"
-        style={{ position: 'absolute', top: 0, left: 0 }}
+        width={1080}
+        height={1920}
+        viewBox="0 0 1080 1920"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          pointerEvents: 'none',
+        }}
       >
-        {edges.map((edge, idx) => {
-          const from = nodeMap.get(edge.from);
-          const to = nodeMap.get(edge.to);
-          if (!from || !to) return null;
+        <defs>
+          <marker
+            id="arrowhead"
+            markerWidth="10"
+            markerHeight="10"
+            refX="6"
+            refY="5"
+            orient="auto"
+          >
+            <polygon points="0 0, 10 5, 0 10" fill="#38bdf8" />
+          </marker>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="6" result="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
 
-          const startFrame = 20 + idx * framesPerStep;
-          const progress = interpolate(frame, [startFrame, startFrame + 18], [0, 1], {
+        {ARROW_PATHS.map((d, i) => {
+          const startFrame = i * 30;
+          const endFrame = startFrame + 30;
+
+          const progress = interpolate(frame, [startFrame, endFrame], [0, 1], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
 
-          const y1 = from.y + 75;
-          const y2 = y1 + (to.y - 75 - y1) * progress;
+          const dashOffset = ARROW_LENGTH * (1 - progress);
+          const showHead = progress > 0.05;
 
           return (
-            <line
-              key={`${edge.from}-${edge.to}`}
-              x1={from.x}
-              y1={y1}
-              x2={from.x + (to.x - from.x) * progress}
-              y2={y2}
+            <path
+              key={i}
+              d={d}
+              fill="none"
               stroke="#38bdf8"
-              strokeWidth={8}
+              strokeWidth={10}
               strokeLinecap="round"
+              strokeDasharray={ARROW_LENGTH}
+              strokeDashoffset={dashOffset}
+              markerEnd={showHead ? 'url(#arrowhead)' : undefined}
+              filter="url(#glow)"
+              opacity={progress > 0 ? 1 : 0}
             />
           );
         })}
       </svg>
 
-      {/* Animated Nodes */}
-      {nodes.map((node, idx) => {
-        const startFrame = 10 + idx * framesPerStep;
-        const scale = spring({
-          frame: frame - startFrame,
+      {/* Four Uniform Widened Nodes */}
+      {safeSteps.map((step, i) => {
+        const pos = NODE_POSITIONS[i];
+
+        // Gentle highlight pulse when the incoming arrow arrives
+        const arriveFrame = i === 0 ? 0 : i * 30;
+        const pulse = spring({
+          frame: Math.max(0, frame - arriveFrame),
           fps,
-          config: { damping: 14, stiffness: 120 },
+          config: { damping: 12, stiffness: 120 },
         });
-        const opacity = interpolate(frame, [startFrame, startFrame + 8], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-        });
+        const isActive = frame >= arriveFrame;
+        const scale = isActive ? interpolate(pulse, [0, 1], [1.0, 1.04]) : 1;
+        const shadowOpacity = isActive
+          ? interpolate(pulse, [0, 1], [0.25, 0.55])
+          : 0.2;
 
         return (
           <div
-            key={node.id}
+            key={i}
             style={{
               position: 'absolute',
-              left: node.x - 320,
-              top: node.y - 75,
-              width: 640,
-              height: 150,
-              borderRadius: 28,
-              background: '#1e293b',
+              left: pos.x - CARD_WIDTH / 2,
+              top: pos.y - CARD_MIN_HEIGHT / 2,
+              width: CARD_WIDTH,
+              minHeight: CARD_MIN_HEIGHT,
+              backgroundColor: 'rgba(15, 23, 42, 0.94)',
               border: '4px solid #38bdf8',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+              borderRadius: 24,
+              padding: '22px 26px',
+              boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              transform: `scale(${Math.max(0, scale)})`,
-              opacity,
+              textAlign: 'center',
+              boxShadow: `0 0 28px rgba(56, 189, 248, ${shadowOpacity})`,
+              transform: `scale(${scale})`,
             }}
           >
-            <div style={{ fontSize: 40, fontWeight: 700 }}>{node.label}</div>
-            {node.sublabel && (
-              <div style={{ fontSize: 26, color: '#94a3b8', marginTop: 6 }}>
-                {node.sublabel}
-              </div>
-            )}
+            <div
+              style={{
+                fontSize: 40,
+                fontWeight: 800,
+                color: '#ffffff',
+                marginBottom: 8,
+                lineHeight: 1.15,
+              }}
+            >
+              {step.title}
+            </div>
+            <div
+              style={{
+                fontSize: 26,
+                fontWeight: 500,
+                color: '#e2e8f0',
+                lineHeight: 1.3,
+              }}
+            >
+              {step.description}
+            </div>
           </div>
         );
       })}
+
+      {/* Bottom Safe Zone Watermark */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 240,
+          width: '100%',
+          textAlign: 'center',
+          fontSize: 30,
+          fontWeight: 500,
+          color: '#94a3b8',
+          letterSpacing: '0.03em',
+        }}
+      >
+        gameplayloop.com
+      </div>
     </AbsoluteFill>
   );
 };
