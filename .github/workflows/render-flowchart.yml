@@ -9,7 +9,7 @@ on:
       props_path:
         description: 'Path to flowchart JSON file'
         required: true
-        default: 'video/input.json'
+        default: 'input.json'
   repository_dispatch:
     types: [render-flowchart]
 
