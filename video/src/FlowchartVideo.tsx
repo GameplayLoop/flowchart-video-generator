@@ -20,78 +20,93 @@ export type FlowchartProps = {
 
 const CX = 540;
 const CY = 910;
-const RADIUS = 290;
+const R = 305;
 
-const CARD_WIDTH = 400;
-const CARD_HEIGHT = 174;
+const CARD_WIDTH = 390;
+const CARD_HEIGHT = 172;
+const HW = CARD_WIDTH / 2;  // 195
+const HH = CARD_HEIGHT / 2; // 86
 
+// Four true-circle positions: North, East, South, West
 const NODE_POSITIONS = [
-  { x: CX, y: CY - RADIUS }, // North: Action (540, 620)
-  { x: CX + RADIUS, y: CY }, // East: Risk (830, 910)
-  { x: CX, y: CY + RADIUS }, // South: Reward (540, 1200)
-  { x: CX - RADIUS, y: CY }, // West: Repeat (250, 910)
+  { x: CX, y: CY - R }, // Action (top)
+  { x: CX + R, y: CY }, // Risk (right)
+  { x: CX, y: CY + R }, // Reward (bottom)
+  { x: CX - R, y: CY }, // Repeat (left)
 ];
 
-const HW = CARD_WIDTH / 2;  // 200
-const HH = CARD_HEIGHT / 2; // 87
-const END_GAP = 22;         // Clean gap before arrowhead meets next box
+// Clean gap before the arrowhead touches the next box border
+const END_GAP = 32;
 
-type Point = { x: number; y: number };
-type BezierCurve = { p0: Point; p1: Point; p2: Point };
-
-// Quadratic Bezier curves starting at the midpoint of each outgoing box edge
-// and curving cleanly to just outside the midpoint of the next box's incoming edge.
-const CURVES: BezierCurve[] = [
+// Starting points (exact midpoint of outgoing edge) and ending points (just outside incoming edge midpoint)
+const ARCS = [
   // Action (right-mid) -> Risk (top-mid)
   {
-    p0: { x: NODE_POSITIONS[0].x + HW, y: NODE_POSITIONS[0].y },
-    p1: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[0].y },
-    p2: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y - HH - END_GAP },
+    start: { x: NODE_POSITIONS[0].x + HW, y: NODE_POSITIONS[0].y },
+    end: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y - HH - END_GAP },
   },
   // Risk (bottom-mid) -> Reward (right-mid)
   {
-    p0: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y + HH },
-    p1: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[2].y },
-    p2: { x: NODE_POSITIONS[2].x + HW + END_GAP, y: NODE_POSITIONS[2].y },
+    start: { x: NODE_POSITIONS[1].x, y: NODE_POSITIONS[1].y + HH },
+    end: { x: NODE_POSITIONS[2].x + HW + END_GAP, y: NODE_POSITIONS[2].y },
   },
   // Reward (left-mid) -> Repeat (bottom-mid)
   {
-    p0: { x: NODE_POSITIONS[2].x - HW, y: NODE_POSITIONS[2].y },
-    p1: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[2].y },
-    p2: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y + HH + END_GAP },
+    start: { x: NODE_POSITIONS[2].x - HW, y: NODE_POSITIONS[2].y },
+    end: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y + HH + END_GAP },
   },
   // Repeat (top-mid) -> Action (left-mid)
   {
-    p0: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y - HH },
-    p1: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[0].y },
-    p2: { x: NODE_POSITIONS[0].x - HW - END_GAP, y: NODE_POSITIONS[0].y },
+    start: { x: NODE_POSITIONS[3].x, y: NODE_POSITIONS[3].y - HH },
+    end: { x: NODE_POSITIONS[0].x - HW - END_GAP, y: NODE_POSITIONS[0].y },
   },
 ];
 
-function evalQuad(c: BezierCurve, t: number): Point {
-  const mt = 1 - t;
+// Compute a smooth circular arc centered near (CX, CY) by interpolating polar angle and radius
+function getArcPoint(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  t: number
+) {
+  const a1 = Math.atan2(start.y - CY, start.x - CX);
+  let a2 = Math.atan2(end.y - CY, end.x - CX);
+  if (a2 < a1) a2 += Math.PI * 2; // Always sweep clockwise
+
+  const r1 = Math.hypot(start.x - CX, start.y - CY);
+  const r2 = Math.hypot(end.x - CX, end.y - CY);
+
+  const angle = a1 + (a2 - a1) * t;
+  const radius = r1 + (r2 - r1) * t;
+
   return {
-    x: mt * mt * c.p0.x + 2 * mt * t * c.p1.x + t * t * c.p2.x,
-    y: mt * mt * c.p0.y + 2 * mt * t * c.p1.y + t * t * c.p2.y,
+    x: CX + radius * Math.cos(angle),
+    y: CY + radius * Math.sin(angle),
   };
 }
 
-function evalQuadAngleDeg(c: BezierCurve, t: number): number {
-  const mt = 1 - t;
-  const dx = 2 * mt * (c.p1.x - c.p0.x) + 2 * t * (c.p2.x - c.p1.x);
-  const dy = 2 * mt * (c.p1.y - c.p0.y) + 2 * t * (c.p2.y - c.p1.y);
-  return (Math.atan2(dy, dx) * 180) / Math.PI;
-}
-
-function partialQuadPath(c: BezierCurve, tEnd: number): string {
-  const segments = 24;
+function buildArcPath(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  tEnd: number
+): string {
+  const steps = 32;
   const pts: string[] = [];
-  for (let i = 0; i <= segments; i++) {
-    const t = (tEnd * i) / segments;
-    const p = evalQuad(c, t);
+  for (let i = 0; i <= steps; i++) {
+    const p = getArcPoint(start, end, (tEnd * i) / steps);
     pts.push(`${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
   }
   return pts.join(' ');
+}
+
+function getArcTangentDeg(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  t: number
+): number {
+  const eps = 0.01;
+  const pPrev = getArcPoint(start, end, Math.max(0, t - eps));
+  const pNext = getArcPoint(start, end, Math.min(1, t + eps));
+  return (Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x) * 180) / Math.PI;
 }
 
 export const FlowchartVideo: React.FC<FlowchartProps> = ({
@@ -154,7 +169,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* Animated SVG Arrows originating from box edge midpoints */}
+      {/* True Circular SVG Arrows + Bold Moving Arrowheads */}
       <svg
         width={1080}
         height={1920}
@@ -176,7 +191,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           </filter>
         </defs>
 
-        {CURVES.map((curve, i) => {
+        {ARCS.map((arc, i) => {
           const startFrame = i * 30;
           const endFrame = startFrame + 30;
 
@@ -187,20 +202,21 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           if (progress <= 0.01) return null;
 
-          const tip = evalQuad(curve, progress);
-          const angle = evalQuadAngleDeg(curve, progress);
+          const tip = getArcPoint(arc.start, arc.end, progress);
+          const angle = getArcTangentDeg(arc.start, arc.end, progress);
 
           return (
             <g key={i} filter="url(#glow)">
               <path
-                d={partialQuadPath(curve, progress)}
+                d={buildArcPath(arc.start, arc.end, progress)}
                 fill="none"
                 stroke="#38bdf8"
-                strokeWidth={10}
-                strokeLinecap="round"
+                strokeWidth={14}
+                strokeLinecap="butt"
               />
+              {/* Bold, flared triangle arrowhead matching the mockup */}
               <polygon
-                points="14,0 -12,-11 -12,11"
+                points="28,0 -14,-22 -6,0 -14,22"
                 fill="#38bdf8"
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
