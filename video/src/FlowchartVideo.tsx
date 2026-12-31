@@ -41,10 +41,10 @@ const ARROW_R = 335;
 // Clockwise angle ranges in degrees (0° = East, 90° = South, 180° = West, -90° = North)
 // Every arc uses the exact same constant radius ARROW_R so the 4 arrows form a true circle.
 const ARCS = [
-  { startDeg: -56, endDeg: -24 }, // Action -> Risk
-  { startDeg: 12, endDeg: 58 },   // Risk -> Reward (starts tucked inside Risk)
-  { startDeg: 124, endDeg: 156 }, // Reward -> Repeat
-  { startDeg: 192, endDeg: 238 }, // Repeat -> Action (starts tucked inside Repeat)
+  { startDeg: -56, endDeg: -22 }, // Action -> Risk
+  { startDeg: 14, endDeg: 54 },   // Risk -> Reward (pulled back slightly)
+  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
+  { startDeg: 194, endDeg: 234 }, // Repeat -> Action (pulled back slightly)
 ];
 
 function polarPoint(deg: number) {
