@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   AbsoluteFill,
   interpolate,
@@ -12,230 +12,126 @@ export interface LoopStep {
   description: string;
 }
 
-export type FlowchartProps = {
+export interface FlowchartProps {
   title: string;
   subtitle?: string;
-  steps: LoopStep[];
+  steps?: LoopStep[];
+  transparentBackground?: boolean;
+}
+
+// Brand tokens matching GL-VIDEO-1080x1920.png
+const BRAND = {
+  greenBase: '#3FA35B',
+  greenDark: '#2B7540',
+  greenBorder: '#2B7540',
+  greenText: '#1E542D',
+  white: '#FFFFFF',
+  shadowOffset: '6px 8px 0px #2B7540',
+  textShadow: '4px 5px 0px #2B7540',
 };
 
-const CX = 540;
-const CY = 910;
-const R = 305;
-
-const CARD_WIDTH = 390;
-const CARD_HEIGHT = 172;
-const HW = CARD_WIDTH / 2;  // 195
-const HH = CARD_HEIGHT / 2; // 86
-
-// Four card centers sitting symmetrically on the exact circle (radius = R)
-const NODE_POSITIONS = [
-  { x: CX, y: CY - R }, // North: Action
-  { x: CX + R, y: CY }, // East: Risk
-  { x: CX, y: CY + R }, // South: Reward
-  { x: CX - R, y: CY }, // West: Repeat
+const DEFAULT_STEPS: LoopStep[] = [
+  { title: 'Action', description: 'Clear rooms with fast combos & dashes' },
+  { title: 'Risk', description: 'Low healing; dying ends the run' },
+  { title: 'Reward', description: 'Collect boons, obols & gems' },
+  { title: 'Repeat', description: 'Upgrade & try another escape' },
 ];
 
-// True circular arc radius passing cleanly through the outer edge midpoints
-const ARROW_R = 335;
-
-// Clockwise angle ranges in degrees (0° = East, 90° = South, 180° = West, -90° = North)
-// Every arc uses the exact same constant radius ARROW_R so the 4 arrows form a true circle.
-const ARCS = [
-  { startDeg: -56, endDeg: -22 }, // Action -> Risk
-  { startDeg: 14, endDeg: 47 },   // Risk -> Reward (pulled back from 50/54)
-  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 227 }, // Repeat -> Action (pulled back from 230/234)
+// Diamond/circular card centers inside 1080x1920 safe zone
+const CARD_POSITIONS = [
+  { x: 540, y: 690 },  // 1. Action (top)
+  { x: 830, y: 1020 }, // 2. Risk (right)
+  { x: 540, y: 1350 }, // 3. Reward (bottom)
+  { x: 250, y: 1020 }, // 4. Repeat (left)
 ];
 
-function polarPoint(deg: number) {
-  const rad = (deg * Math.PI) / 180;
-  return {
-    x: CX + ARROW_R * Math.cos(rad),
-    y: CY + ARROW_R * Math.sin(rad),
-  };
-}
-
-function buildTrueArcPath(startDeg: number, endDeg: number): string {
-  const start = polarPoint(startDeg);
-  const end = polarPoint(endDeg);
-  const largeArc = endDeg - startDeg <= 180 ? '0' : '1';
-  return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${ARROW_R} ${ARROW_R} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
-}
+// Smooth clockwise curved SVG arrows between card midpoints
+const ARROWS = [
+  // Top -> Right
+  { d: 'M 710 700 Q 825 735 835 875', startFrame: 42 },
+  // Right -> Bottom
+  { d: 'M 835 1165 Q 825 1305 710 1340', startFrame: 78 },
+  // Bottom -> Left
+  { d: 'M 370 1340 Q 255 1305 245 1165', startFrame: 114 },
+  // Left -> Top
+  { d: 'M 245 875 Q 255 735 370 700', startFrame: 150 },
+];
 
 export const FlowchartVideo: React.FC<FlowchartProps> = ({
   title,
-  subtitle = 'Core Gameplay Loop',
-  steps,
+  subtitle = 'CORE GAMEPLAY LOOP',
+  steps = DEFAULT_STEPS,
+  transparentBackground = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const safeSteps =
-    steps && steps.length >= 4
-      ? steps.slice(0, 4)
-      : [
-          { title: 'Action', description: 'Clear rooms with fast combos & dashes' },
-          { title: 'Risk', description: 'Low healing; dying ends the run' },
-          { title: 'Reward', description: 'Collect boons, obols & gems' },
-          { title: 'Repeat', description: 'Upgrade & try another escape' },
-        ];
+  // Dynamic font size so short titles stay bold and long titles wrap cleanly onto 2 lines
+  const titleFontSize = title.length > 22 ? 68 : title.length > 14 ? 80 : 104;
+
+  const titleOpacity = interpolate(frame, [0, 14], [0, 1], {
+    extrapolateRight: 'clamp',
+  });
+  const titleY = interpolate(frame, [0, 14], [-20, 0], {
+    extrapolateRight: 'clamp',
+  });
+
+  const handleOpacity = interpolate(frame, [10, 26], [0, 1], {
+    extrapolateRight: 'clamp',
+  });
 
   return (
     <AbsoluteFill
       style={{
-        background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-        color: '#ffffff',
+        backgroundColor: transparentBackground ? 'transparent' : BRAND.greenBase,
+        fontFamily:
+          'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {/* Top Safe Zone: Game Title & Subtitle */}
+      {/* Top Safe-Zone Title & Subtitle */}
       <div
         style={{
           position: 'absolute',
-          top: 170,
-          width: '100%',
-          textAlign: 'center',
-          padding: '0 60px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <div
-          style={{
-            fontSize: 82,
-            fontWeight: 800,
-            letterSpacing: '-0.02em',
-            lineHeight: 1.05,
-            color: '#f8fafc',
-          }}
-        >
-          {title}
-        </div>
-        <div
-          style={{
-            fontSize: 36,
-            fontWeight: 500,
-            color: '#94a3b8',
-            marginTop: 14,
-          }}
-        >
-          {subtitle}
-        </div>
-      </div>
-
-      {/* True Constant-Radius Circular SVG Arrows + Bold Moving Arrowheads */}
-      <svg
-        width={1080}
-        height={1920}
-        viewBox="0 0 1080 1920"
-        style={{
-          position: 'absolute',
-          top: 0,
+          top: 230,
           left: 0,
-          pointerEvents: 'none',
-        }}
-      >
-        <defs>
-          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="5" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        {ARCS.map((arc, i) => {
-          const startFrame = i * 30;
-          const endFrame = startFrame + 30;
-
-          const progress = interpolate(frame, [startFrame, endFrame], [0, 1], {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-          });
-
-          if (progress <= 0.01) return null;
-
-          const currentDeg =
-            arc.startDeg + (arc.endDeg - arc.startDeg) * progress;
-          const tip = polarPoint(currentDeg);
-          // Exact tangent angle for clockwise travel along a true circle
-          const angle = currentDeg + 90;
-
-          return (
-            <g key={i} filter="url(#glow)">
-              <path
-                d={buildTrueArcPath(arc.startDeg, currentDeg)}
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth={14}
-                strokeLinecap="butt"
-              />
-              {/* Bold, flared triangle arrowhead riding the exact circle tangent */}
-              <polygon
-                points="28,0 -14,-22 -6,0 -14,22"
-                fill="#38bdf8"
-                transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
-              />
-            </g>
-          );
-        })}
-      </svg>
-
-      {/* Four Uniform Widened Nodes with Bounce-In */}
-      {safeSteps.map((step, i) => {
-        const pos = NODE_POSITIONS[i];
-
-        const appearFrame = i === 0 ? 0 : i * 30 - 2;
-        const bounce = spring({
-          frame: Math.max(0, frame - appearFrame),
-          fps,
-          config: { damping: 10, stiffness: 140, mass: 0.7 },
-        });
-
-        const opacity = frame >= appearFrame ? Math.min(1, bounce * 1.4) : 0;
-        const scale = frame >= appearFrame ? bounce : 0;
-
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              left: pos.x - HW,
-              top: pos.y - HH,
-              width: CARD_WIDTH,
-              height: CARD_HEIGHT,
-              backgroundColor: 'rgba(15, 23, 42, 0.94)',
-              border: '4px solid #38bdf8',
-              borderRadius: 24,
-              padding: '18px 22px',
-              boxSizing: 'border-box',
+          right: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '0 64px',
+          opacity: titleOpacity,
+          transform: `translateY(${titleY}px)`, textAlign: 'center', }} > <div style={{ color: BRAND.white, fontSize: titleFontSize, fontWeight: 900, lineHeight: 1.05, letterSpacing: '-0.02em', maxWidth: '92\%', textTransform: title.length > 18 ? 'uppercase' : 'none', textShadow: BRAND.textShadow, }} > {title} </div> <div style={{ color: BRAND.white, fontSize: 38, fontWeight: 800, letterSpacing: '0.06em', marginTop: 18, textTransform: 'uppercase', textShadow: '3px 4px 0px #2B7540', }} > {subtitle} </div> </div>  {/* Curved Clockwise Arrows Layer */} <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', top: 0, left: 0 }} > <defs> <marker id="arrowhead-white" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto" > <path d="M 0 0 L 10 5 L 0 10 z" fill={BRAND.white} stroke={BRAND.greenBorder} strokeWidth="1.5" /> </marker> </defs>  {ARROWS.map((arrow, idx) => { const progress = interpolate( frame, [arrow.startFrame, arrow.startFrame + 22], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } );  if (progress <= 0) return null;  return ( <g key={idx} opacity={progress}> {/* Uniform tight dark green shadow path */} <path d={arrow.d} fill="none" stroke={BRAND.greenDark} strokeWidth={26} strokeLinecap="round" transform="translate(5, 7)" markerEnd="url(#arrowhead-white)" /> {/* Dark green outer border */} <path d={arrow.d} fill="none" stroke={BRAND.greenBorder} strokeWidth={28} strokeLinecap="round" /> {/* Crisp white inner arrow */} <path d={arrow.d} fill="none" stroke={BRAND.white} strokeWidth={18} strokeLinecap="round" markerEnd="url(#arrowhead-white)" /> </g> ); })} </svg>  {/* Four Loop Cards */} {steps.slice(0, 4).map((step, i) => { const startFrame = 18 + i * 36; const pop = spring({ frame: frame - startFrame, fps, config: { damping: 12, stiffness: 160, mass: 0.8 }, }); const opacity = interpolate(frame, [startFrame, startFrame + 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', });  const pos = CARD_POSITIONS[i];  return ( <div key={i} style={{ position: 'absolute', left: pos.x, top: pos.y, width: 340, minHeight: 195, transform: `translate(-50\%, -50\%) scale(${Math.max(0, pop)})`,
+              opacity,
+              backgroundColor: BRAND.white,
+              border: `6px solid ${BRAND.greenBorder}`,
+              borderRadius: 28,
+              boxShadow: BRAND.shadowOffset,
+              padding: '24px 22px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              boxShadow: '0 0 28px rgba(56, 189, 248, 0.35)',
-              opacity,
-              transform: `scale(${scale})`,
+              boxSizing: 'border-box',
             }}
           >
             <div
               style={{
-                fontSize: 40,
-                fontWeight: 800,
-                color: '#ffffff',
-                marginBottom: 8,
-                lineHeight: 1.15,
+                color: BRAND.greenText,
+                fontSize: 38,
+                fontWeight: 900,
+                lineHeight: 1.1,
+                marginBottom: 10,
               }}
             >
-              {step.title}
+              {i + 1}. {step.title}
             </div>
             <div
               style={{
-                fontSize: 25,
-                fontWeight: 500,
-                color: '#e2e8f0',
-                lineHeight: 1.3,
+                color: '#111827',
+                fontSize: 24,
+                fontWeight: 600,
+                lineHeight: 1.25,
               }}
             >
               {step.description}
@@ -244,20 +140,23 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         );
       })}
 
-      {/* Bottom Safe Zone Watermark */}
+      {/* Bottom Handle — Lowered cleanly with uniform tight shadow */}
       <div
         style={{
           position: 'absolute',
-          bottom: 240,
-          width: '100%',
+          bottom: 185,
+          left: 0,
+          right: 0,
           textAlign: 'center',
-          fontSize: 30,
-          fontWeight: 500,
-          color: '#94a3b8',
-          letterSpacing: '0.03em',
+          opacity: handleOpacity,
+          color: BRAND.white,
+          fontSize: 44,
+          fontWeight: 900,
+          letterSpacing: '-0.01em',
+          textShadow: '3px 4px 0px #2B7540',
         }}
       >
-        gameplayloop.com
+        @GameplayLoop
       </div>
     </AbsoluteFill>
   );
