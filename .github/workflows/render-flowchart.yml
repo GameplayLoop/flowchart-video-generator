@@ -13,6 +13,9 @@ on:
   repository_dispatch:
     types: [render-flowchart]
 
+permissions:
+  contents: write
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -51,10 +54,41 @@ jobs:
           name: flowchart-video
           path: video/out/flowchart.mp4
 
+      - name: Save MP4 to repo & get direct URL
+        id: save_video
+        run: |
+          RECORD_ID=$(jq -r '.record_id // "manual-test"' video/payload.json 2>/dev/null || echo "manual-test")
+          mkdir -p videos
+          cp video/out/flowchart.mp4 "videos/${RECORD_ID}.mp4"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "videos/${RECORD_ID}.mp4"
+          git commit -m "Add rendered video for ${RECORD_ID}" || echo "No changes to commit"
+          git push origin main
+          VIDEO_URL="https://raw.githubusercontent.com/${{ github.repository }}/main/videos/${RECORD_ID}.mp4"
+          echo "video_url=${VIDEO_URL}" >> $GITHUB_OUTPUT
+          echo "record_id=${RECORD_ID}" >> $GITHUB_OUTPUT
+
+      - name: Save Video URL to Airtable
+        if: env.AIRTABLE_TOKEN != '' && steps.save_video.outputs.record_id != 'manual-test'
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          AIRTABLE_TABLE_ID: ${{ secrets.AIRTABLE_TABLE_ID }}
+          RECORD_ID: ${{ steps.save_video.outputs.record_id }}
+          VIDEO_URL: ${{ steps.save_video.outputs.video_url }}
+        run: |
+          curl -sS -X PATCH \
+            "https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${AIRTABLE_TABLE_ID}/${RECORD_ID}" \
+            -H "Authorization: Bearer ${AIRTABLE_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"fields\":{\"Video URL\":\"${VIDEO_URL}\"}}"
+
       - name: Send MP4 back to Discord (optional)
         if: env.DISCORD_WEBHOOK_URL != ''
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          VIDEO_URL: ${{ steps.save_video.outputs.video_url }}
         run: |
           RECORD_ID=$(jq -r '.record_id // "manual-test"' video/payload.json 2>/dev/null || echo "manual-test")
           TITLE=$(jq -r '.title // "Flowchart"' video/payload.json 2>/dev/null || echo "Flowchart")
