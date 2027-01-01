@@ -1,0 +1,68 @@
+﻿name: Render Flowchart Video (B-Roll Test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: 'Steam App ID (e.g., 1145360 for Hades)'
+        required: true
+        default: '1145360'
+      props_path:
+        description: 'Path to flowchart JSON file'
+        required: true
+        default: 'input.json'
+  repository_dispatch:
+    types: [render-flowchart-broll]
+
+permissions:
+  contents: read
+
+jobs:
+  render-broll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/broll-video
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+
+      - name: Install dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Prepare Steam B-roll (Video or Screenshot Fallback)
+        working-directory: video
+        env:
+          APP_ID: ${{ github.event.inputs.app_id || github.event.client_payload.app_id || '1145360' }}
+        run: node scripts/prepare-broll.mjs "$APP_ID"
+
+      - name: Render 29s B-Roll MP4 with Remotion
+        working-directory: video
+        env:
+          PROPS_FILE: ${{ github.event.inputs.props_path || 'input.json' }}
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          mkdir -p out
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            printf '%s\n' "$CLIENT_PAYLOAD" > base_payload.json
+          else
+            cp "$PROPS_FILE" base_payload.json
+          fi
+          jq -s '.[0] + {broll: .[1]}' base_payload.json public/broll/manifest.json > payload_broll.json
+          npx remotion render src/index.ts FlowchartBroll out/flowchart-broll.mp4 --props=payload_broll.json
+
+      - name: Upload B-Roll Test Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowchart-broll-test-video
+          path: video/out/flowchart-broll.mp4

@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import { Composition } from 'remotion';
 import { FlowchartVideo, FlowchartProps } from './FlowchartVideo';
+import { FlowchartBroll } from './FlowchartBroll';
 
 const defaultProps: FlowchartProps = {
   title: 'Hades',
@@ -15,14 +16,25 @@ const defaultProps: FlowchartProps = {
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Composition
-      id="FlowchartVideo"
-      component={FlowchartVideo}
-      durationInFrames={270}
-      fps={30}
-      width={1080}
-      height={1920}
-      defaultProps={defaultProps}
-    />
+    <>
+      <Composition
+        id="FlowchartVideo"
+        component={FlowchartVideo}
+        durationInFrames={270}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={defaultProps}
+      />
+      <Composition
+        id="FlowchartBroll"
+        component={FlowchartBroll}
+        durationInFrames={870}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={defaultProps}
+      />
+    </>
   );
 };
