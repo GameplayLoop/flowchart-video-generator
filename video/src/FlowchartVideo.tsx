@@ -37,24 +37,25 @@ const NODE_POSITIONS = [
 
 const ARROW_R = 330;
 
-// Pulled back slightly so the larger arrowheads rest right at the card edge without clipping behind
+// Start angles tucked cleanly behind each card edge midpoint,
+// end angles stopping cleanly right at the next card edge
 const ARCS = [
-  { startDeg: -56, endDeg: -26 }, // Action -> Risk
-  { startDeg: 14, endDeg: 43 },   // Risk -> Reward
-  { startDeg: 124, endDeg: 154 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 223 }, // Repeat -> Action
+  { startDeg: -64, endDeg: -26 }, // Action -> Risk
+  { startDeg: 8, endDeg: 43 },    // Risk -> Reward
+  { startDeg: 116, endDeg: 154 }, // Reward -> Repeat
+  { startDeg: 188, endDeg: 223 }, // Repeat -> Action
 ];
 
-// Crisp darker outline (#1E5B30) + slightly lighter green shadow (#236536) tuned for B-roll contrast
+// Crisp darker outline (#1E5B30) + softer, lighter drop shadow (#2B7540 / rgba)
 const BRAND = {
   greenBase: '#3FA35B',
   greenBorder: '#1E5B30',
-  greenShadow: '#236536',
+  greenShadow: 'rgba(30, 91, 48, 0.48)',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '8px 10px 0px #236536',
-  textShadow: '6px 9px 0px #236536',
-  subtitleShadow: '4px 6px 0px #236536',
+  cardShadow: '8px 10px 0px rgba(30, 91, 48, 0.48)',
+  textShadow: '6px 9px 0px rgba(30, 91, 48, 0.52)',
+  subtitleShadow: '4px 6px 0px rgba(30, 91, 48, 0.52)',
 };
 
 function polarPoint(deg: number) {
@@ -140,7 +141,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Larger, Bolder Arrowheads with Clean Landing */}
+      {/* True Circular SVG Arrows — Aligned Tails, Larger Arrowheads, Lighter Shadow */}
       <svg
         width={1080}
         height={1920}
@@ -171,7 +172,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Slightly lighter green offset drop shadow */}
+              {/* Layer 1: Softer, lighter offset drop shadow */}
               <g transform="translate(8, 10)">
                 <path
                   d={d}
@@ -219,7 +220,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Crisp White Loop Cards — Slightly Wider for Text Breathing Room */}
+      {/* Four Crisp White Loop Cards — Softer Drop Shadow */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
