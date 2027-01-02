@@ -90,7 +90,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           { title: 'Repeat', description: 'Upgrade & try another escape' },
         ];
 
-  const titleFontSize = title.length > 22 ? 72 : title.length > 14 ? 98 : 152;
+  const titleFontSize = title.length > 22 ? 79 : title.length > 14 ? 108 : 167;
 
   return (
     <AbsoluteFill
@@ -126,7 +126,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
         <div
           style={{
-            fontSize: 44,
+            fontSize: 48,
             fontWeight: 800,
             color: BRAND.white,
             marginTop: 12,
@@ -313,6 +313,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
 
 
 

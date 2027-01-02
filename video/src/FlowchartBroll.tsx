@@ -64,7 +64,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [13.5, 0], {
+  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [10, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -166,3 +166,4 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
+
