@@ -21,10 +21,10 @@ export type FlowchartProps = {
 
 const CX = 540;
 const CY = 980;
-const R = 296;
+const R = 304;
 
-const CARD_WIDTH = 336;
-const CARD_HEIGHT = 198;
+const CARD_WIDTH = 356;
+const CARD_HEIGHT = 196;
 const HW = CARD_WIDTH / 2;
 const HH = CARD_HEIGHT / 2;
 
@@ -35,26 +35,26 @@ const NODE_POSITIONS = [
   { x: CX - R, y: CY }, // West: 4. Repeat
 ];
 
-const ARROW_R = 324;
+const ARROW_R = 330;
 
-// Extended slightly so arrowheads land right against the card edges/corners
+// Pulled back slightly so the larger arrowheads rest right at the card edge without clipping behind
 const ARCS = [
-  { startDeg: -56, endDeg: -22 }, // Action -> Risk
-  { startDeg: 14, endDeg: 47 },   // Risk -> Reward
-  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 227 }, // Repeat -> Action
+  { startDeg: -56, endDeg: -26 }, // Action -> Risk
+  { startDeg: 14, endDeg: 43 },   // Risk -> Reward
+  { startDeg: 124, endDeg: 154 }, // Reward -> Repeat
+  { startDeg: 194, endDeg: 223 }, // Repeat -> Action
 ];
 
-// Crisp darker outline (#1E5B30) + clearly lighter, visible green shadow (#236035 / #2B7540)
+// Crisp darker outline (#1E5B30) + slightly lighter green shadow (#236536) tuned for B-roll contrast
 const BRAND = {
   greenBase: '#3FA35B',
   greenBorder: '#1E5B30',
-  greenShadow: '#2B7540',
+  greenShadow: '#236536',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '8px 10px 0px #2B7540',
-  textShadow: '6px 9px 0px #266939',
-  subtitleShadow: '4px 6px 0px #266939',
+  cardShadow: '8px 10px 0px #236536',
+  textShadow: '6px 9px 0px #236536',
+  subtitleShadow: '4px 6px 0px #236536',
 };
 
 function polarPoint(deg: number) {
@@ -101,7 +101,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         color: BRAND.white,
       }}
     >
-      {/* Top Safe Zone: Game Title & Subtitle (unchanged) */}
+      {/* Top Safe Zone: Game Title & Subtitle */}
       <div
         style={{
           position: 'absolute',
@@ -140,7 +140,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Compact Arrowheads Kissing Card Edges */}
+      {/* True Circular SVG Arrows — Larger, Bolder Arrowheads with Clean Landing */}
       <svg
         width={1080}
         height={1920}
@@ -171,7 +171,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Lighter green offset drop shadow (#2B7540) */}
+              {/* Layer 1: Slightly lighter green offset drop shadow */}
               <g transform="translate(8, 10)">
                 <path
                   d={d}
@@ -181,7 +181,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                   strokeLinecap="butt"
                 />
                 <polygon
-                  points="40,0 -14,-32 -14,32"
+                  points="58,0 -20,-48 -20,48"
                   fill={BRAND.greenShadow}
                   transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
                 />
@@ -196,12 +196,12 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 strokeLinecap="butt"
               />
               <polygon
-                points="40,0 -14,-32 -14,32"
+                points="58,0 -20,-48 -20,48"
                 fill={BRAND.greenBorder}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
 
-              {/* Layer 3: Seamless chunky white inner shaft + compact stroke-free triangle */}
+              {/* Layer 3: Seamless chunky white inner shaft + larger stroke-free triangle */}
               <path
                 d={d}
                 fill="none"
@@ -210,7 +210,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 strokeLinecap="butt"
               />
               <polygon
-                points="32,0 -10,-25 -10,25"
+                points="46,0 -15,-38 -15,38"
                 fill={BRAND.white}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
@@ -219,7 +219,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Crisp White Loop Cards — More Compact Square-ish Proportions */}
+      {/* Four Crisp White Loop Cards — Slightly Wider for Text Breathing Room */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
@@ -245,7 +245,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               backgroundColor: BRAND.white,
               border: `6px solid ${BRAND.greenBorder}`,
               borderRadius: 26,
-              padding: '20px 22px',
+              padding: '20px 24px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -282,7 +282,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         );
       })}
 
-      {/* Bottom Safe Zone Handle (unchanged) */}
+      {/* Bottom Safe Zone Handle */}
       <div
         style={{
           position: 'absolute',
