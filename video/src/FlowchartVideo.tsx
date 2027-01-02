@@ -1,5 +1,6 @@
 ﻿import React from 'react';
 import {
+  Easing,
   AbsoluteFill,
   interpolate,
   spring,
@@ -38,7 +39,7 @@ const NODE_POSITIONS = [
 const ARROW_R = 330;
 
 // 5 seconds total to animate all 4 arrows & boxes (150 frames / 4 = 37.5 frames per step)
-const STEP_FRAMES = 37.5;
+const STEP_FRAMES = 22.5;
 
 const ARCS = [
   { startDeg: -64, endDeg: -26 }, // Action -> Risk
@@ -192,6 +193,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           const progress = interpolate(frame, [startFrame, endFrame], [0, 1], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
+            easing: Easing.out(Easing.cubic),
           });
 
           if (progress <= 0.01) return null;
@@ -328,3 +330,4 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
