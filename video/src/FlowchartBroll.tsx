@@ -21,7 +21,7 @@ export interface FlowchartBrollProps extends FlowchartProps {
   broll?: BrollManifest;
 }
 
-const INTRO_FRAMES = 270; // 9s @ 30fps
+const INTRO_FRAMES = 300; // 10s @ 30fps
 const OUTRO_FRAMES = 600; // 20s @ 30fps
 const FADE_START = INTRO_FRAMES - 18; // 8.4s
 
@@ -166,4 +166,5 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
+
 

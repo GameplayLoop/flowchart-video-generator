@@ -29,24 +29,27 @@ const HW = CARD_WIDTH / 2;
 const HH = CARD_HEIGHT / 2;
 
 const NODE_POSITIONS = [
-  { x: CX, y: CY - R }, // North: 1. Action
-  { x: CX + R, y: CY }, // East: 2. Risk
-  { x: CX, y: CY + R }, // South: 3. Reward
-  { x: CX - R, y: CY }, // West: 4. Repeat
+  { x: CX, y: CY - R }, // North: Action
+  { x: CX + R, y: CY }, // East: Risk
+  { x: CX, y: CY + R }, // South: Reward
+  { x: CX - R, y: CY }, // West: Repeat
 ];
 
 const ARROW_R = 330;
 
-// Matched symmetrically so 2->3 and 4->1 kiss the card edges just as closely as 1->2 and 3->4
+// 5 seconds total to animate all 4 arrows & boxes (150 frames / 4 = 37.5 frames per step)
+const STEP_FRAMES = 37.5;
+
 const ARCS = [
-  { startDeg: -64, endDeg: -26 }, // 1. Action -> 2. Risk
-  { startDeg: 8, endDeg: 48 },    // 2. Risk -> 3. Reward
-  { startDeg: 116, endDeg: 154 }, // 3. Reward -> 4. Repeat
-  { startDeg: 188, endDeg: 228 }, // 4. Repeat -> 1. Action
+  { startDeg: -64, endDeg: -26 }, // Action -> Risk
+  { startDeg: 8, endDeg: 48 },    // Risk -> Reward
+  { startDeg: 116, endDeg: 154 }, // Reward -> Repeat
+  { startDeg: 188, endDeg: 228 }, // Repeat -> Action
 ];
 
 const BRAND = {
   greenBase: '#3FA35B',
+  pillBg: '#52B26B',
   greenBorder: '#1E5B30',
   greenShadow: 'rgba(30, 91, 48, 0.48)',
   greenText: '#1A4D2A',
@@ -142,7 +145,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
       {/* Layer 1: Card Drop Shadows ONLY (behind arrows so shadows never overlap arrowheads) */}
       {safeSteps.map((_, i) => {
         const pos = NODE_POSITIONS[i];
-        const appearFrame = i === 0 ? 0 : i * 30 - 2;
+        const appearFrame = i === 0 ? 0 : i * STEP_FRAMES - 2;
         const bounce = spring({
           frame: Math.max(0, frame - appearFrame),
           fps,
@@ -183,8 +186,8 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         }}
       >
         {ARCS.map((arc, i) => {
-          const startFrame = i * 30;
-          const endFrame = startFrame + 30;
+          const startFrame = i * STEP_FRAMES;
+          const endFrame = startFrame + STEP_FRAMES;
 
           const progress = interpolate(frame, [startFrame, endFrame], [0, 1], {
             extrapolateLeft: 'clamp',
@@ -249,11 +252,11 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Layer 3: Crisp White Loop Card Faces (no boxShadow here so they don't cover arrows) */}
+      {/* Layer 3: Crisp White Loop Card Faces + Overlapping Pill Badges */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
-        const appearFrame = i === 0 ? 0 : i * 30 - 2;
+        const appearFrame = i === 0 ? 0 : i * STEP_FRAMES - 2;
         const bounce = spring({
           frame: Math.max(0, frame - appearFrame),
           fps,
@@ -275,7 +278,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               backgroundColor: BRAND.white,
               border: `8px solid ${BRAND.greenBorder}`,
               borderRadius: 26,
-              padding: '20px 26px',
+              padding: '32px 26px 20px 26px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -286,21 +289,33 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               transform: `scale(${scale})`,
             }}
           >
+            {/* Overlapping Pill Badge */}
             <div
               style={{
-                fontSize: 44,
+                position: 'absolute',
+                top: -26,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                backgroundColor: BRAND.pillBg,
+                border: `4px solid ${BRAND.greenBorder}`,
+                borderRadius: 999,
+                padding: '6px 24px',
+                fontSize: 22,
                 fontWeight: 900,
+                letterSpacing: '0.06em',
                 color: BRAND.greenText,
-                marginBottom: 8,
-                lineHeight: 1.08,
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
               }}
             >
               {step.title}
             </div>
+
+            {/* Bold, Centered Gameplay Loop Description */}
             <div
               style={{
-                fontSize: 24,
-                fontWeight: 500,
+                fontSize: 28,
+                fontWeight: 700,
                 color: '#111827',
                 lineHeight: 1.25,
               }}
@@ -313,10 +328,3 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
-
-
-
-
-
-
-
