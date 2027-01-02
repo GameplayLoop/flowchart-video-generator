@@ -299,7 +299,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 27,
+                fontSize: 24,
                 fontWeight: 500,
                 color: '#111827',
                 lineHeight: 1.25,
@@ -313,6 +313,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
 
 
 
