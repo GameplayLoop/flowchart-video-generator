@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: video/package-lock.json
 
       - name: Setup FFmpeg
-        uses: FedericoCarboni/setup-ffmpeg@v3
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Install dependencies
         working-directory: video
@@ -66,4 +66,3 @@ jobs:
         with:
           name: flowchart-broll-test-video
           path: video/out/flowchart-broll.mp4
-
