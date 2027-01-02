@@ -28,11 +28,12 @@ const OUTRO_FRAMES = 600; // 20s @ 30fps
 const FADE_START = INTRO_FRAMES - 18; // 5.9s
 const END_CARD_FRAMES = 60; // Last 2s @ 30fps
 
-const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean }> = ({
-  src,
-  duration,
-  reverse = false,
-}) => {
+const KenBurnsSlide: React.FC<{
+  src: string;
+  duration: number;
+  reverse?: boolean;
+  isFirst?: boolean;
+}> = ({ src, duration, reverse = false, isFirst = false }) => {
   const frame = useCurrentFrame();
   const scale = interpolate(frame, [0, duration], reverse ? [1.14, 1.02] : [1.02, 1.14], {
     extrapolateRight: 'clamp',
@@ -40,10 +41,15 @@ const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean
   const translateX = interpolate(frame, [0, duration], reverse ? [2, -2] : [-2, 2], {
     extrapolateRight: 'clamp',
   });
-  const opacity = interpolate(frame, [0, 15, duration - 15, duration], [0, 1, 1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const opacity = isFirst
+    ? interpolate(frame, [duration - 15, duration], [1, 0], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : interpolate(frame, [0, 15, duration - 15, duration], [0, 1, 1, 0], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      });
 
   return (
     <AbsoluteFill style={{ opacity, overflow: 'hidden', backgroundColor: '#000' }}>
@@ -119,7 +125,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
               height: '100%',
               objectFit: 'cover',
               filter: `blur(${blurPx}px) brightness(0.85)`,
-              transform: 'scale(1.08)',
+              transform: 'scale(1.02) translateX(-2%)',
             }}
           />
         ) : null}
@@ -153,7 +159,12 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
               from={i * perShot}
               durationInFrames={perShot + 18}
             >
-              <KenBurnsSlide src={file} duration={perShot + 18} reverse={i % 2 === 1} />
+              <KenBurnsSlide
+                src={file}
+                duration={perShot + 18}
+                reverse={i % 2 === 1}
+                isFirst={i === 0}
+              />
             </Sequence>
           ))
         )}
