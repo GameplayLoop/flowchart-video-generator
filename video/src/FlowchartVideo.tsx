@@ -90,7 +90,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           { title: 'Repeat', description: 'Upgrade & try another escape' },
         ];
 
-  const titleFontSize = title.length > 22 ? 72 : title.length > 14 ? 98 : 158;
+  const titleFontSize = title.length > 22 ? 68 : title.length > 14 ? 92 : 140;
 
   return (
     <AbsoluteFill
@@ -104,7 +104,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 175,
+          top: 225,
           width: '100%',
           textAlign: 'center',
           padding: '0 60px',
@@ -126,10 +126,10 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
         <div
           style={{
-            fontSize: 48,
+            fontSize: 44,
             fontWeight: 800,
             color: BRAND.white,
-            marginTop: 14,
+            marginTop: 12,
             letterSpacing: '0.03em',
             textTransform: 'uppercase',
             textShadow: BRAND.subtitleShadow,
@@ -275,7 +275,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               backgroundColor: BRAND.white,
               border: `6px solid ${BRAND.greenBorder}`,
               borderRadius: 26,
-              padding: '20px 24px',
+              padding: '20px 26px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -288,7 +288,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           >
             <div
               style={{
-                fontSize: 36,
+                fontSize: 44,
                 fontWeight: 900,
                 color: BRAND.greenText,
                 marginBottom: 8,
@@ -299,7 +299,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 30,
+                fontSize: 24,
                 fontWeight: 500,
                 color: '#111827',
                 lineHeight: 1.25,
@@ -313,6 +313,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
 
 
 
