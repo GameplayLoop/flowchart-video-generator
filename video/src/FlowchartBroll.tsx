@@ -65,7 +65,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [18, 0], {
+  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [13.5, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -105,7 +105,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         {/* Exact Brand Green (#3FA35B) with 25% transparency (75% opacity) */}
         <AbsoluteFill
           style={{
-            backgroundColor: 'rgba(63, 163, 91, 0.75)',
+            backgroundColor: 'rgba(63, 163, 91, 0.56)',
             opacity: overlayOpacity,
           }}
         />
@@ -139,3 +139,4 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
+

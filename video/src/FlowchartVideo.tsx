@@ -295,7 +295,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 lineHeight: 1.08,
               }}
             >
-              {i + 1}. {step.title}
+              {step.title}
             </div>
             <div
               style={{
@@ -330,3 +330,4 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
