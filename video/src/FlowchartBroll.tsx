@@ -60,7 +60,7 @@ const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean
 export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowchartProps }) => {
   const frame = useCurrentFrame();
 
-  // Synchronized fade-out of flowchart, green tint, and blur at 8.4s -> 9.0s
+  // Synchronized fade-out of flowchart, green tint, vignette, and blur at 8.4s -> 9.0s
   const overlayOpacity = interpolate(frame, [FADE_START, INTRO_FRAMES], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -75,7 +75,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#050507' }}>
-      {/* 0s-9s: Blurred B-Roll + 25% Transparent Brand Green Veil + Flowchart */}
+      {/* 0s-9s: Blurred B-Roll + Brand Green Veil + Top/Bottom Vignette + Flowchart */}
       <Sequence from={0} durationInFrames={INTRO_FRAMES}>
         {broll?.mode === 'video' && broll.intro ? (
           <OffthreadVideo
@@ -102,11 +102,21 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           />
         ) : null}
 
-        {/* Exact Brand Green (#3FA35B) with 25% transparency (75% opacity) */}
+        {/* Exact Brand Green (#3FA35B) at 56% opacity */}
         <AbsoluteFill
           style={{
             backgroundColor: 'rgba(63, 163, 91, 0.56)',
             opacity: overlayOpacity,
+          }}
+        />
+
+        {/* Darkened top & bottom vignette (fades out with overlay at 8.4s -> 9.0s) */}
+        <AbsoluteFill
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.55) 100%)',
+            opacity: overlayOpacity,
+            pointerEvents: 'none',
           }}
         />
 
@@ -139,4 +149,3 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
-

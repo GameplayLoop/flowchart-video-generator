@@ -52,8 +52,8 @@ const BRAND = {
   greenText: '#1A4D2A',
   white: '#FFFFFF',
   cardShadow: '8px 10px 0px rgba(30, 91, 48, 0.48)',
-  textShadow: '6px 9px 0px rgba(30, 91, 48, 0.52)',
-  subtitleShadow: '4px 6px 0px rgba(30, 91, 48, 0.52)',
+  textShadow: '6px 9px 0px #1E5B30',
+  subtitleShadow: '4px 6px 0px #1E5B30',
 };
 
 function polarPoint(deg: number) {
@@ -330,4 +330,5 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
 
