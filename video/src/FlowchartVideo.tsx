@@ -28,7 +28,6 @@ const CARD_HEIGHT = 196;
 const HW = CARD_WIDTH / 2;
 const HH = CARD_HEIGHT / 2;
 
-// Four card centers sitting symmetrically on the exact circle (radius = R)
 const NODE_POSITIONS = [
   { x: CX, y: CY - R }, // North: 1. Action
   { x: CX + R, y: CY }, // East: 2. Risk
@@ -36,10 +35,8 @@ const NODE_POSITIONS = [
   { x: CX - R, y: CY }, // West: 4. Repeat
 ];
 
-// True circular arc radius passing cleanly through the outer edge midpoints
 const ARROW_R = 335;
 
-// Clockwise angle ranges in degrees (0° = East, 90° = South, 180° = West, -90° = North)
 const ARCS = [
   { startDeg: -57, endDeg: -22 }, // Action -> Risk
   { startDeg: 14, endDeg: 47 },   // Risk -> Reward
@@ -47,14 +44,16 @@ const ARCS = [
   { startDeg: 194, endDeg: 227 }, // Repeat -> Action
 ];
 
+// Separated outline (#2B7540) and darker shadow (#1E5B30) to match the screenshot
 const BRAND = {
   greenBase: '#3FA35B',
-  greenBorder: '#1E5B30',
+  greenBorder: '#2B7540',
+  greenShadow: '#1E5B30',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
   cardShadow: '7px 9px 0px #1E5B30',
-  textShadow: '5px 7px 0px #1E5B30',
-  subtitleShadow: '3px 4px 0px #1E5B30',
+  textShadow: '7px 10px 0px #1E5B30',
+  subtitleShadow: '4px 6px 0px #1E5B30',
 };
 
 function polarPoint(deg: number) {
@@ -91,7 +90,6 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           { title: 'Repeat', description: 'Upgrade & try another escape' },
         ];
 
-  // Bold, oversized proportions matching Gemini_Generated_Image_418f1e6b1b897dc1.jpeg
   const titleFontSize = title.length > 22 ? 72 : title.length > 14 ? 98 : 158;
 
   return (
@@ -141,7 +139,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Clean Solid Flat-Back Triangle Arrowheads */}
+      {/* True Circular SVG Arrows — Seamless White Fill, Solid Darker Offset Shadow */}
       <svg
         width={1080}
         height={1920}
@@ -151,7 +149,6 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           top: 0,
           left: 0,
           pointerEvents: 'none',
-          filter: 'drop-shadow(7px 9px 0px #1E5B30)',
         }}
       >
         {ARCS.map((arc, i) => {
@@ -173,7 +170,23 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Outer dark green border shaft */}
+              {/* Layer 1: Solid darker offset drop shadow (#1E5B30) */}
+              <g transform="translate(7, 9)">
+                <path
+                  d={d}
+                  fill="none"
+                  stroke={BRAND.greenShadow}
+                  strokeWidth={36}
+                  strokeLinecap="butt"
+                />
+                <polygon
+                  points="42,0 -18,-34 -18,34"
+                  fill={BRAND.greenShadow}
+                  transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
+                />
+              </g>
+
+              {/* Layer 2: Outer green border (#2B7540) */}
               <path
                 d={d}
                 fill="none"
@@ -181,7 +194,13 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 strokeWidth={36}
                 strokeLinecap="butt"
               />
-              {/* Crisp white inner shaft */}
+              <polygon
+                points="42,0 -18,-34 -18,34"
+                fill={BRAND.greenBorder}
+                transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
+              />
+
+              {/* Layer 3: Seamless white inner shaft + stroke-free triangle (no seam line) */}
               <path
                 d={d}
                 fill="none"
@@ -189,13 +208,9 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 strokeWidth={24}
                 strokeLinecap="butt"
               />
-              {/* Solid flat-back triangle arrowhead matching the screenshot */}
               <polygon
-                points="36,0 -16,-30 -16,30"
+                points="33,0 -13,-26 -13,26"
                 fill={BRAND.white}
-                stroke={BRAND.greenBorder}
-                strokeWidth={6}
-                strokeLinejoin="round"
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
             </g>
@@ -203,7 +218,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Crisp White Loop Cards with Original Bounce-In */}
+      {/* Four Crisp White Loop Cards */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
