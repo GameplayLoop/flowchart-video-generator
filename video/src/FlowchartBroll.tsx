@@ -81,14 +81,15 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     extrapolateRight: 'clamp',
   });
 
-  // Spring bounce driving @GameplayLoop from bottom: 185 up to vertical center + scale 1.5
+  // Matching card spring bounce driving @GameplayLoop via GPU translate3d
   const handlePop = spring({
     frame: Math.max(0, frame - endCardStart),
     fps,
     config: { damping: 10, stiffness: 140, mass: 0.7 },
   });
   const startBottom = 185;
-  const centerBottom = height / 2 - 28;`n  const translateY = interpolate(handlePop, [0, 1], [0, -(centerBottom - startBottom)]);
+  const centerBottom = height / 2 - 28;
+  const translateY = interpolate(handlePop, [0, 1], [0, -(centerBottom - startBottom)]);
   const currentScale = interpolate(handlePop, [0, 1], [1, 1.5]);
 
   const shots = broll?.files?.length ? broll.files : [];
@@ -158,7 +159,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         )}
       </Sequence>
 
-      {/* Persistent bottom-only darkened vignette (fades cleanly under the green end-card) */}
+      {/* Persistent bottom-only darkened vignette */}
       <AbsoluteFill
         style={{
           background:
@@ -176,7 +177,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         }}
       />
 
-      {/* Persistent @GameplayLoop Handle -> Glides to center & pops to 1.5x during outro */}
+      {/* Persistent @GameplayLoop Handle -> GPU-accelerated glide & bounce */}
       <div
         style={{
           position: 'absolute',
@@ -190,8 +191,8 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           textShadow: '4px 6px 0px #1E5B30',
           fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
           transform: `translate3d(0, ${translateY}px, 0) scale(${currentScale})`,
-          willChange: 'transform',
           transformOrigin: 'center center',
+          willChange: 'transform',
           pointerEvents: 'none',
         }}
       >
@@ -200,4 +201,3 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
-
