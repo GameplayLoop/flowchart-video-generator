@@ -103,48 +103,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#3FA35B' }}>
-      {/* 0s-6.5s: Blurred B-Roll + Brand Green Veil + Flowchart */}
-      <Sequence from={0} durationInFrames={INTRO_FRAMES}>
-        {broll?.mode === 'video' && broll.intro ? (
-          <OffthreadVideo
-            src={staticFile(broll.intro)}
-            muted
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              filter: `blur(${blurPx}px)`,
-              transform: 'scale(1.06)',
-            }}
-          />
-        ) : shots[0] ? (
-          <Img
-            src={staticFile(shots[0])}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              filter: `blur(${blurPx}px) brightness(0.85)`,
-              transform: 'scale(1.02) translateX(-2%)',
-            }}
-          />
-        ) : null}
-
-        {/* Brand Green (#3FA35B) at 56% opacity */}
-        <AbsoluteFill
-          style={{
-            backgroundColor: 'rgba(63, 163, 91, 0.56)',
-            opacity: overlayOpacity,
-          }}
-        />
-
-        {/* Crisp Green-Palette Flowchart with Transparent Background */}
-        <AbsoluteFill style={{ opacity: overlayOpacity }}>
-          <FlowchartVideo {...flowchartProps} transparentBackground />
-        </AbsoluteFill>
-      </Sequence>
-
-      {/* 6.5s-end: Crisp Full-Color Gameplay Video OR Animated Multi-Screenshot Slideshow */}
+      {/* LAYER 1 (BEHIND): Crisp Full-Color Gameplay Video OR Multi-Screenshot Slideshow */}
       <Sequence from={FADE_START} durationInFrames={OUTRO_FRAMES + 18}>
         {broll?.mode === 'video' && broll.outro ? (
           <OffthreadVideo
@@ -168,6 +127,46 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
             </Sequence>
           ))
         )}
+      </Sequence>
+
+      {/* LAYER 2 (ON TOP): 0s-6.5s Blurred Intro + Green Veil + Flowchart fades OUT to reveal Layer 1 */}
+      <Sequence from={0} durationInFrames={INTRO_FRAMES}>
+        <AbsoluteFill style={{ opacity: overlayOpacity }}>
+          {broll?.mode === 'video' && broll.intro ? (
+            <OffthreadVideo
+              src={staticFile(broll.intro)}
+              muted
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                filter: `blur(${blurPx}px)`,
+                transform: 'scale(1.06)',
+              }}
+            />
+          ) : shots[0] ? (
+            <Img
+              src={staticFile(shots[0])}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                filter: `blur(${blurPx}px) brightness(0.85)`,
+                transform: 'scale(1.02) translateX(-2%)',
+              }}
+            />
+          ) : null}
+
+          {/* Brand Green (#3FA35B) at 56% opacity */}
+          <AbsoluteFill
+            style={{
+              backgroundColor: 'rgba(63, 163, 91, 0.56)',
+            }}
+          />
+
+          {/* Crisp Green-Palette Flowchart with Transparent Background */}
+          <FlowchartVideo {...flowchartProps} transparentBackground />
+        </AbsoluteFill>
       </Sequence>
 
       {/* Persistent bottom-only darkened vignette */}
