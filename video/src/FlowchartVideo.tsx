@@ -288,7 +288,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           >
             <div
               style={{
-                fontSize: 44,
+                fontSize: 36,
                 fontWeight: 900,
                 color: BRAND.greenText,
                 marginBottom: 8,
@@ -299,7 +299,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 26,
+                fontSize: 30,
                 fontWeight: 500,
                 color: '#111827',
                 lineHeight: 1.25,
@@ -310,25 +310,9 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           </div>
         );
       })}
-
-      {/* Bottom Safe Zone Handle */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 185,
-          width: '100%',
-          textAlign: 'center',
-          fontSize: 48,
-          fontWeight: 900,
-          color: BRAND.white,
-          letterSpacing: '-0.01em',
-          textShadow: BRAND.subtitleShadow,
-        }}
-      >
-        @GameplayLoop
-      </div>
     </AbsoluteFill>
   );
 };
+
 
 

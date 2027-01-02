@@ -60,7 +60,6 @@ const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean
 export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowchartProps }) => {
   const frame = useCurrentFrame();
 
-  // Synchronized fade-out of flowchart, green tint, and blur at 8.4s -> 9.0s
   const overlayOpacity = interpolate(frame, [FADE_START, INTRO_FRAMES], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -102,7 +101,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           />
         ) : null}
 
-        {/* Exact Brand Green (#3FA35B) at 56% opacity */}
+        {/* Brand Green (#3FA35B) at 56% opacity */}
         <AbsoluteFill
           style={{
             backgroundColor: 'rgba(63, 163, 91, 0.56)',
@@ -137,7 +136,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         )}
       </Sequence>
 
-      {/* Persistent bottom-only darkened vignette across the full 29s video */}
+      {/* Persistent bottom-only darkened vignette */}
       <AbsoluteFill
         style={{
           background:
@@ -145,6 +144,25 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           pointerEvents: 'none',
         }}
       />
+
+      {/* Persistent @GameplayLoop Handle IN FRONT of the green transparency and vignette */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 185,
+          width: '100%',
+          textAlign: 'center',
+          fontSize: 48,
+          fontWeight: 900,
+          color: '#FFFFFF',
+          letterSpacing: '-0.01em',
+          textShadow: '4px 6px 0px #1E5B30',
+          fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+          pointerEvents: 'none',
+        }}
+      >
+        @GameplayLoop
+      </div>
     </AbsoluteFill>
   );
 };
