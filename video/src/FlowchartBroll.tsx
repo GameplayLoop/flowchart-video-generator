@@ -85,11 +85,10 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
   const handlePop = spring({
     frame: Math.max(0, frame - endCardStart),
     fps,
-    config: { damping: 12, stiffness: 120, mass: 0.7 },
+    config: { damping: 10, stiffness: 140, mass: 0.7 },
   });
   const startBottom = 185;
-  const centerBottom = height / 2 - 28; // Vertical center accounting for 48px line height
-  const currentBottom = interpolate(handlePop, [0, 1], [startBottom, centerBottom]);
+  const centerBottom = height / 2 - 28;`n  const translateY = interpolate(handlePop, [0, 1], [0, -(centerBottom - startBottom)]);
   const currentScale = interpolate(handlePop, [0, 1], [1, 1.5]);
 
   const shots = broll?.files?.length ? broll.files : [];
@@ -181,7 +180,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
       <div
         style={{
           position: 'absolute',
-          bottom: currentBottom,
+          bottom: startBottom,
           width: '100%',
           textAlign: 'center',
           fontSize: 48,
@@ -190,7 +189,8 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           letterSpacing: '-0.01em',
           textShadow: '4px 6px 0px #1E5B30',
           fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-          transform: `scale(${currentScale})`,
+          transform: `translate3d(0, ${translateY}px, 0) scale(${currentScale})`,
+          willChange: 'transform',
           transformOrigin: 'center center',
           pointerEvents: 'none',
         }}
@@ -200,3 +200,4 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
+
