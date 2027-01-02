@@ -60,7 +60,7 @@ const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean
 export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowchartProps }) => {
   const frame = useCurrentFrame();
 
-  // Synchronized fade-out of flowchart, green tint, vignette, and blur at 8.4s -> 9.0s
+  // Synchronized fade-out of flowchart, green tint, and blur at 8.4s -> 9.0s
   const overlayOpacity = interpolate(frame, [FADE_START, INTRO_FRAMES], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -75,7 +75,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#050507' }}>
-      {/* 0s-9s: Blurred B-Roll + Brand Green Veil + Top/Bottom Vignette + Flowchart */}
+      {/* 0s-9s: Blurred B-Roll + Brand Green Veil + Flowchart */}
       <Sequence from={0} durationInFrames={INTRO_FRAMES}>
         {broll?.mode === 'video' && broll.intro ? (
           <OffthreadVideo
@@ -110,16 +110,6 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           }}
         />
 
-        {/* Darkened top & bottom vignette (fades out with overlay at 8.4s -> 9.0s) */}
-        <AbsoluteFill
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.55) 100%)',
-            opacity: overlayOpacity,
-            pointerEvents: 'none',
-          }}
-        />
-
         {/* Crisp Green-Palette Flowchart with Transparent Background */}
         <AbsoluteFill style={{ opacity: overlayOpacity }}>
           <FlowchartVideo {...flowchartProps} transparentBackground />
@@ -146,6 +136,15 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           ))
         )}
       </Sequence>
+
+      {/* Persistent bottom-only darkened vignette across the full 29s video */}
+      <AbsoluteFill
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.55) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
     </AbsoluteFill>
   );
 };
