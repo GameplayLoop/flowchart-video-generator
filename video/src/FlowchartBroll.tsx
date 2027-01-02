@@ -65,7 +65,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [26, 0], {
+  const blurPx = interpolate(frame, [FADE_START, INTRO_FRAMES], [18, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -75,7 +75,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#050507' }}>
-      {/* 0s-9s: Heavily Blurred B-Roll + Thick Forest Green Veil + Transparent Flowchart */}
+      {/* 0s-9s: Blurred B-Roll + 25% Transparent Brand Green Veil + Flowchart */}
       <Sequence from={0} durationInFrames={INTRO_FRAMES}>
         {broll?.mode === 'video' && broll.intro ? (
           <OffthreadVideo
@@ -86,7 +86,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
               height: '100%',
               objectFit: 'cover',
               filter: `blur(${blurPx}px)`,
-              transform: 'scale(1.08)',
+              transform: 'scale(1.06)',
             }}
           />
         ) : shots[0] ? (
@@ -96,16 +96,16 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              filter: `blur(${blurPx}px) brightness(0.75)`,
-              transform: 'scale(1.1)',
+              filter: `blur(${blurPx}px) brightness(0.85)`,
+              transform: 'scale(1.08)',
             }}
           />
         ) : null}
 
-        {/* Translucent Forest Green Brand Veil (72% opacity, fades out with overlay) */}
+        {/* Exact Brand Green (#3FA35B) with 25% transparency (75% opacity) */}
         <AbsoluteFill
           style={{
-            backgroundColor: 'rgba(43, 117, 64, 0.72)',
+            backgroundColor: 'rgba(63, 163, 91, 0.75)',
             opacity: overlayOpacity,
           }}
         />
@@ -117,7 +117,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
       </Sequence>
 
       {/* 9s-29s: 20s Crisp Full-Color Gameplay Video OR Animated Multi-Screenshot Slideshow */}
-      <Sequence from={INTRO_FRAMES} durationInFrames={OUTRO_FRAMES}>
+      <Sequence from={FADE_START} durationInFrames={OUTRO_FRAMES + 18}>
         {broll?.mode === 'video' && broll.outro ? (
           <OffthreadVideo
             src={staticFile(broll.outro)}

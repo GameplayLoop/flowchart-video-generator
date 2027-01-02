@@ -20,13 +20,13 @@ export type FlowchartProps = {
 };
 
 const CX = 540;
-const CY = 910;
-const R = 305;
+const CY = 980;
+const R = 315;
 
-const CARD_WIDTH = 390;
-const CARD_HEIGHT = 172;
-const HW = CARD_WIDTH / 2;  // 195
-const HH = CARD_HEIGHT / 2; // 86
+const CARD_WIDTH = 365;
+const CARD_HEIGHT = 188;
+const HW = CARD_WIDTH / 2;
+const HH = CARD_HEIGHT / 2;
 
 // Four card centers sitting symmetrically on the exact circle (radius = R)
 const NODE_POSITIONS = [
@@ -37,14 +37,14 @@ const NODE_POSITIONS = [
 ];
 
 // True circular arc radius passing cleanly through the outer edge midpoints
-const ARROW_R = 335;
+const ARROW_R = 345;
 
 // Clockwise angle ranges in degrees (0° = East, 90° = South, 180° = West, -90° = North)
 const ARCS = [
-  { startDeg: -56, endDeg: -22 }, // Action -> Risk
-  { startDeg: 14, endDeg: 47 },   // Risk -> Reward
-  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 227 }, // Repeat -> Action
+  { startDeg: -58, endDeg: -22 }, // Action -> Risk
+  { startDeg: 14, endDeg: 48 },   // Risk -> Reward
+  { startDeg: 122, endDeg: 158 }, // Reward -> Repeat
+  { startDeg: 194, endDeg: 228 }, // Repeat -> Action
 ];
 
 const BRAND = {
@@ -52,9 +52,9 @@ const BRAND = {
   greenBorder: '#1E5B30',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '5px 7px 0px #1E5B30',
-  textShadow: '4px 5px 0px rgba(26, 77, 42, 0.9)',
-  subtitleShadow: '2px 3px 0px rgba(26, 77, 42, 0.9)',
+  cardShadow: '6px 8px 0px #1E5B30',
+  textShadow: '4px 6px 0px #1E5B30',
+  subtitleShadow: '3px 4px 0px #1E5B30',
 };
 
 function polarPoint(deg: number) {
@@ -91,7 +91,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           { title: 'Repeat', description: 'Upgrade & try another escape' },
         ];
 
-  const titleFontSize = title.length > 22 ? 68 : title.length > 14 ? 86 : 112;
+  const titleFontSize = title.length > 22 ? 68 : title.length > 14 ? 86 : 114;
 
   return (
     <AbsoluteFill
@@ -105,10 +105,10 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 170,
+          top: 190,
           width: '100%',
           textAlign: 'center',
-          padding: '0 60px',
+          padding: '0 64px',
           boxSizing: 'border-box',
         }}
       >
@@ -116,8 +116,8 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           style={{
             fontSize: titleFontSize,
             fontWeight: 900,
-            letterSpacing: '-0.025em',
-            lineHeight: 1.04,
+            letterSpacing: '-0.02em',
+            lineHeight: 1.05,
             color: BRAND.white,
             textTransform: title.length > 18 ? 'uppercase' : 'none',
             textShadow: BRAND.textShadow,
@@ -127,11 +127,11 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
         <div
           style={{
-            fontSize: 38,
+            fontSize: 40,
             fontWeight: 800,
             color: BRAND.white,
-            marginTop: 14,
-            letterSpacing: '0.05em',
+            marginTop: 16,
+            letterSpacing: '0.04em',
             textTransform: 'uppercase',
             textShadow: BRAND.subtitleShadow,
           }}
@@ -140,7 +140,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* Original True Constant-Radius Circular SVG Arrows + Moving Arrowheads (Re-skinned) */}
+      {/* Original Smooth-Growing Circular SVG Arrows — Styled Bold Like Reference */}
       <svg
         width={1080}
         height={1920}
@@ -150,7 +150,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           top: 0,
           left: 0,
           pointerEvents: 'none',
-          filter: 'drop-shadow(5px 7px 0px #1E5B30)',
+          filter: 'drop-shadow(6px 8px 0px #1E5B30)',
         }}
       >
         {ARCS.map((arc, i) => {
@@ -177,7 +177,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 d={d}
                 fill="none"
                 stroke={BRAND.greenBorder}
-                strokeWidth={24}
+                strokeWidth={34}
                 strokeLinecap="butt"
               />
               {/* Crisp white inner shaft */}
@@ -185,15 +185,15 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 d={d}
                 fill="none"
                 stroke={BRAND.white}
-                strokeWidth={14}
+                strokeWidth={22}
                 strokeLinecap="butt"
               />
-              {/* Moving flared triangle arrowhead riding the exact circle tangent */}
+              {/* Bold flared triangle arrowhead riding the exact circle tangent */}
               <polygon
-                points="28,0 -14,-22 -6,0 -14,22"
+                points="36,0 -18,-28 -8,0 -18,28"
                 fill={BRAND.white}
                 stroke={BRAND.greenBorder}
-                strokeWidth={5}
+                strokeWidth={6}
                 strokeLinejoin="round"
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
@@ -202,7 +202,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Uniform Widened Nodes with Original Bounce-In (Re-skinned) */}
+      {/* Four Crisp White Loop Cards with Original Bounce-In */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
@@ -226,9 +226,9 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               width: CARD_WIDTH,
               height: CARD_HEIGHT,
               backgroundColor: BRAND.white,
-              border: `6px solid ${BRAND.greenBorder}`,
-              borderRadius: 24,
-              padding: '18px 22px',
+              border: `7px solid ${BRAND.greenBorder}`,
+              borderRadius: 28,
+              padding: '20px 22px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -242,11 +242,11 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           >
             <div
               style={{
-                fontSize: 40,
+                fontSize: 42,
                 fontWeight: 900,
                 color: BRAND.greenText,
                 marginBottom: 8,
-                lineHeight: 1.12,
+                lineHeight: 1.1,
               }}
             >
               {i + 1}. {step.title}
@@ -256,7 +256,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 fontSize: 25,
                 fontWeight: 600,
                 color: '#111827',
-                lineHeight: 1.28,
+                lineHeight: 1.26,
               }}
             >
               {step.description}
@@ -272,7 +272,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           bottom: 185,
           width: '100%',
           textAlign: 'center',
-          fontSize: 44,
+          fontSize: 46,
           fontWeight: 900,
           color: BRAND.white,
           letterSpacing: '-0.01em',
