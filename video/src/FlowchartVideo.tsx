@@ -21,7 +21,7 @@ export type FlowchartProps = {
 
 const CX = 540;
 const CY = 980;
-const R = 295;
+const R = 308;
 
 const CARD_WIDTH = 368;
 const CARD_HEIGHT = 196;
@@ -35,26 +35,26 @@ const NODE_POSITIONS = [
   { x: CX - R, y: CY }, // West: 4. Repeat
 ];
 
-// Tighter circular arc radius so the chunky arrows hug closer between cards
-const ARROW_R = 315;
+const ARROW_R = 328;
 
+// Pulled back 2-3° at the end of each arc for clean breathing room before the card edges
 const ARCS = [
-  { startDeg: -56, endDeg: -22 }, // Action -> Risk
-  { startDeg: 14, endDeg: 47 },   // Risk -> Reward
-  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 227 }, // Repeat -> Action
+  { startDeg: -56, endDeg: -25 }, // Action -> Risk
+  { startDeg: 14, endDeg: 44 },   // Risk -> Reward
+  { startDeg: 124, endDeg: 155 }, // Reward -> Repeat
+  { startDeg: 194, endDeg: 224 }, // Repeat -> Action
 ];
 
-// Darker crisp outline (#1E5B30) + softer, slightly lighter drop shadow (#2B7540)
+// Darker crisp outline (#1E5B30) + slightly lighter shadow (#266939) tuned for translucent B-roll
 const BRAND = {
   greenBase: '#3FA35B',
   greenBorder: '#1E5B30',
-  greenShadow: '#2B7540',
+  greenShadow: '#266939',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '7px 9px 0px #2B7540',
-  textShadow: '6px 9px 0px #2B7540',
-  subtitleShadow: '4px 6px 0px #2B7540',
+  cardShadow: '7px 9px 0px #266939',
+  textShadow: '6px 9px 0px #266939',
+  subtitleShadow: '4px 6px 0px #266939',
 };
 
 function polarPoint(deg: number) {
@@ -140,7 +140,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Thicker Shaft, Compact Head, Darker Outline / Lighter Shadow */}
+      {/* True Circular SVG Arrows — Lighter Border, Wider Arrowheads, Breathing Room */}
       <svg
         width={1080}
         height={1920}
@@ -171,17 +171,17 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Softer, lighter offset drop shadow (#2B7540) */}
+              {/* Layer 1: Slightly lighter offset drop shadow (#266939) */}
               <g transform="translate(7, 9)">
                 <path
                   d={d}
                   fill="none"
                   stroke={BRAND.greenShadow}
-                  strokeWidth={44}
+                  strokeWidth={40}
                   strokeLinecap="butt"
                 />
                 <polygon
-                  points="42,0 -16,-35 -16,35"
+                  points="48,0 -16,-40 -16,40"
                   fill={BRAND.greenShadow}
                   transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
                 />
@@ -192,25 +192,25 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 d={d}
                 fill="none"
                 stroke={BRAND.greenBorder}
-                strokeWidth={44}
+                strokeWidth={40}
                 strokeLinecap="butt"
               />
               <polygon
-                points="42,0 -16,-35 -16,35"
+                points="48,0 -16,-40 -16,40"
                 fill={BRAND.greenBorder}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
 
-              {/* Layer 3: Seamless chunky white inner shaft + compact stroke-free triangle */}
+              {/* Layer 3: Seamless chunky white inner shaft + wider stroke-free triangle */}
               <path
                 d={d}
                 fill="none"
                 stroke={BRAND.white}
-                strokeWidth={32}
+                strokeWidth={30}
                 strokeLinecap="butt"
               />
               <polygon
-                points="34,0 -12,-28 -12,28"
+                points="38,0 -12,-32 -12,32"
                 fill={BRAND.white}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
@@ -243,7 +243,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               width: CARD_WIDTH,
               height: CARD_HEIGHT,
               backgroundColor: BRAND.white,
-              border: `7px solid ${BRAND.greenBorder}`,
+              border: `5px solid ${BRAND.greenBorder}`,
               borderRadius: 28,
               padding: '20px 24px',
               boxSizing: 'border-box',
