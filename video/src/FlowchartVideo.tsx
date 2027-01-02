@@ -90,7 +90,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           { title: 'Repeat', description: 'Upgrade & try another escape' },
         ];
 
-  const titleFontSize = title.length > 22 ? 68 : title.length > 14 ? 92 : 140;
+  const titleFontSize = title.length > 22 ? 72 : title.length > 14 ? 98 : 152;
 
   return (
     <AbsoluteFill
@@ -207,7 +207,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                   d={d}
                   fill="none"
                   stroke={BRAND.greenShadow}
-                  strokeWidth={42}
+                  strokeWidth={46}
                   strokeLinecap="butt"
                 />
                 <polygon
@@ -222,7 +222,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 d={d}
                 fill="none"
                 stroke={BRAND.greenBorder}
-                strokeWidth={42}
+                strokeWidth={46}
                 strokeLinecap="butt"
               />
               <polygon
@@ -273,7 +273,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               width: CARD_WIDTH,
               height: CARD_HEIGHT,
               backgroundColor: BRAND.white,
-              border: `6px solid ${BRAND.greenBorder}`,
+              border: `8px solid ${BRAND.greenBorder}`,
               borderRadius: 26,
               padding: '20px 26px',
               boxSizing: 'border-box',
@@ -299,7 +299,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 24,
+                fontSize: 27,
                 fontWeight: 500,
                 color: '#111827',
                 lineHeight: 1.25,
@@ -313,6 +313,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
     </AbsoluteFill>
   );
 };
+
 
 
 
