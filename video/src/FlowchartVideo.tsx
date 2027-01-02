@@ -21,10 +21,10 @@ export type FlowchartProps = {
 
 const CX = 540;
 const CY = 980;
-const R = 308;
+const R = 296;
 
-const CARD_WIDTH = 368;
-const CARD_HEIGHT = 196;
+const CARD_WIDTH = 336;
+const CARD_HEIGHT = 198;
 const HW = CARD_WIDTH / 2;
 const HH = CARD_HEIGHT / 2;
 
@@ -35,24 +35,24 @@ const NODE_POSITIONS = [
   { x: CX - R, y: CY }, // West: 4. Repeat
 ];
 
-const ARROW_R = 328;
+const ARROW_R = 324;
 
-// Pulled back 2-3° at the end of each arc for clean breathing room before the card edges
+// Extended slightly so arrowheads land right against the card edges/corners
 const ARCS = [
-  { startDeg: -56, endDeg: -25 }, // Action -> Risk
-  { startDeg: 14, endDeg: 44 },   // Risk -> Reward
-  { startDeg: 124, endDeg: 155 }, // Reward -> Repeat
-  { startDeg: 194, endDeg: 224 }, // Repeat -> Action
+  { startDeg: -56, endDeg: -22 }, // Action -> Risk
+  { startDeg: 14, endDeg: 47 },   // Risk -> Reward
+  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
+  { startDeg: 194, endDeg: 227 }, // Repeat -> Action
 ];
 
-// Darker crisp outline (#1E5B30) + slightly lighter shadow (#266939) tuned for translucent B-roll
+// Crisp darker outline (#1E5B30) + clearly lighter, visible green shadow (#236035 / #2B7540)
 const BRAND = {
   greenBase: '#3FA35B',
   greenBorder: '#1E5B30',
-  greenShadow: '#266939',
+  greenShadow: '#2B7540',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '7px 9px 0px #266939',
+  cardShadow: '8px 10px 0px #2B7540',
   textShadow: '6px 9px 0px #266939',
   subtitleShadow: '4px 6px 0px #266939',
 };
@@ -101,7 +101,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         color: BRAND.white,
       }}
     >
-      {/* Top Safe Zone: Game Title & Subtitle */}
+      {/* Top Safe Zone: Game Title & Subtitle (unchanged) */}
       <div
         style={{
           position: 'absolute',
@@ -140,7 +140,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Lighter Border, Wider Arrowheads, Breathing Room */}
+      {/* True Circular SVG Arrows — Compact Arrowheads Kissing Card Edges */}
       <svg
         width={1080}
         height={1920}
@@ -171,37 +171,37 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Slightly lighter offset drop shadow (#266939) */}
-              <g transform="translate(7, 9)">
+              {/* Layer 1: Lighter green offset drop shadow (#2B7540) */}
+              <g transform="translate(8, 10)">
                 <path
                   d={d}
                   fill="none"
                   stroke={BRAND.greenShadow}
-                  strokeWidth={40}
+                  strokeWidth={42}
                   strokeLinecap="butt"
                 />
                 <polygon
-                  points="48,0 -16,-40 -16,40"
+                  points="40,0 -14,-32 -14,32"
                   fill={BRAND.greenShadow}
                   transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
                 />
               </g>
 
-              {/* Layer 2: Darker crisp outer border (#1E5B30) */}
+              {/* Layer 2: Crisp darker outer border (#1E5B30) */}
               <path
                 d={d}
                 fill="none"
                 stroke={BRAND.greenBorder}
-                strokeWidth={40}
+                strokeWidth={42}
                 strokeLinecap="butt"
               />
               <polygon
-                points="48,0 -16,-40 -16,40"
+                points="40,0 -14,-32 -14,32"
                 fill={BRAND.greenBorder}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
 
-              {/* Layer 3: Seamless chunky white inner shaft + wider stroke-free triangle */}
+              {/* Layer 3: Seamless chunky white inner shaft + compact stroke-free triangle */}
               <path
                 d={d}
                 fill="none"
@@ -210,7 +210,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 strokeLinecap="butt"
               />
               <polygon
-                points="38,0 -12,-32 -12,32"
+                points="32,0 -10,-25 -10,25"
                 fill={BRAND.white}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
@@ -219,7 +219,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Crisp White Loop Cards */}
+      {/* Four Crisp White Loop Cards — More Compact Square-ish Proportions */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
@@ -243,9 +243,9 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               width: CARD_WIDTH,
               height: CARD_HEIGHT,
               backgroundColor: BRAND.white,
-              border: `5px solid ${BRAND.greenBorder}`,
-              borderRadius: 28,
-              padding: '20px 24px',
+              border: `6px solid ${BRAND.greenBorder}`,
+              borderRadius: 26,
+              padding: '20px 22px',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -259,7 +259,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
           >
             <div
               style={{
-                fontSize: 46,
+                fontSize: 44,
                 fontWeight: 900,
                 color: BRAND.greenText,
                 marginBottom: 8,
@@ -270,7 +270,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
             </div>
             <div
               style={{
-                fontSize: 27,
+                fontSize: 26,
                 fontWeight: 500,
                 color: '#111827',
                 lineHeight: 1.25,
@@ -282,7 +282,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         );
       })}
 
-      {/* Bottom Safe Zone Handle */}
+      {/* Bottom Safe Zone Handle (unchanged) */}
       <div
         style={{
           position: 'absolute',
