@@ -5,8 +5,10 @@ import {
   OffthreadVideo,
   Sequence,
   interpolate,
+  spring,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from 'remotion';
 import { FlowchartVideo, FlowchartProps } from './FlowchartVideo';
 
@@ -23,7 +25,8 @@ export interface FlowchartBrollProps extends FlowchartProps {
 
 const INTRO_FRAMES = 195; // 6.5s @ 30fps
 const OUTRO_FRAMES = 600; // 20s @ 30fps
-const FADE_START = INTRO_FRAMES - 18; // 8.4s
+const FADE_START = INTRO_FRAMES - 18; // 5.9s
+const END_CARD_FRAMES = 60; // Last 2s @ 30fps
 
 const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean }> = ({
   src,
@@ -59,7 +62,9 @@ const KenBurnsSlide: React.FC<{ src: string; duration: number; reverse?: boolean
 
 export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowchartProps }) => {
   const frame = useCurrentFrame();
+  const { fps, durationInFrames, height } = useVideoConfig();
 
+  // Intro overlay dissolve (5.9s -> 6.5s)
   const overlayOpacity = interpolate(frame, [FADE_START, INTRO_FRAMES], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -69,12 +74,30 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     extrapolateRight: 'clamp',
   });
 
+  // Green Brand End-Card crossfade over the last 2 seconds
+  const endCardStart = Math.max(INTRO_FRAMES, durationInFrames - END_CARD_FRAMES);
+  const endCardOpacity = interpolate(frame, [endCardStart, endCardStart + 20], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  // Spring bounce driving @GameplayLoop from bottom: 185 up to vertical center + scale 1.5
+  const handlePop = spring({
+    frame: Math.max(0, frame - endCardStart),
+    fps,
+    config: { damping: 12, stiffness: 120, mass: 0.7 },
+  });
+  const startBottom = 185;
+  const centerBottom = height / 2 - 28; // Vertical center accounting for 48px line height
+  const currentBottom = interpolate(handlePop, [0, 1], [startBottom, centerBottom]);
+  const currentScale = interpolate(handlePop, [0, 1], [1, 1.5]);
+
   const shots = broll?.files?.length ? broll.files : [];
   const perShot = shots.length > 0 ? Math.floor(OUTRO_FRAMES / shots.length) : OUTRO_FRAMES;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#050507' }}>
-      {/* 0s-9s: Blurred B-Roll + Brand Green Veil + Flowchart */}
+    <AbsoluteFill style={{ backgroundColor: '#3FA35B' }}>
+      {/* 0s-6.5s: Blurred B-Roll + Brand Green Veil + Flowchart */}
       <Sequence from={0} durationInFrames={INTRO_FRAMES}>
         {broll?.mode === 'video' && broll.intro ? (
           <OffthreadVideo
@@ -115,7 +138,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         </AbsoluteFill>
       </Sequence>
 
-      {/* 9s-29s: 20s Crisp Full-Color Gameplay Video OR Animated Multi-Screenshot Slideshow */}
+      {/* 6.5s-end: Crisp Full-Color Gameplay Video OR Animated Multi-Screenshot Slideshow */}
       <Sequence from={FADE_START} durationInFrames={OUTRO_FRAMES + 18}>
         {broll?.mode === 'video' && broll.outro ? (
           <OffthreadVideo
@@ -136,7 +159,7 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         )}
       </Sequence>
 
-      {/* Persistent bottom-only darkened vignette */}
+      {/* Persistent bottom-only darkened vignette (fades cleanly under the green end-card) */}
       <AbsoluteFill
         style={{
           background:
@@ -145,11 +168,20 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
         }}
       />
 
-      {/* Persistent @GameplayLoop Handle IN FRONT of the green transparency and vignette */}
+      {/* Brand Green End-Card fade-in over the last 2 seconds */}
+      <AbsoluteFill
+        style={{
+          backgroundColor: '#3FA35B',
+          opacity: endCardOpacity,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Persistent @GameplayLoop Handle -> Glides to center & pops to 1.5x during outro */}
       <div
         style={{
           position: 'absolute',
-          bottom: 185,
+          bottom: currentBottom,
           width: '100%',
           textAlign: 'center',
           fontSize: 48,
@@ -158,6 +190,8 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
           letterSpacing: '-0.01em',
           textShadow: '4px 6px 0px #1E5B30',
           fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+          transform: `scale(${currentScale})`,
+          transformOrigin: 'center center',
           pointerEvents: 'none',
         }}
       >
@@ -166,6 +200,3 @@ export const FlowchartBroll: React.FC<FlowchartBrollProps> = ({ broll, ...flowch
     </AbsoluteFill>
   );
 };
-
-
-
