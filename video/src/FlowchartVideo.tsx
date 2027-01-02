@@ -21,7 +21,7 @@ export type FlowchartProps = {
 
 const CX = 540;
 const CY = 980;
-const R = 300;
+const R = 295;
 
 const CARD_WIDTH = 368;
 const CARD_HEIGHT = 196;
@@ -35,25 +35,26 @@ const NODE_POSITIONS = [
   { x: CX - R, y: CY }, // West: 4. Repeat
 ];
 
-const ARROW_R = 335;
+// Tighter circular arc radius so the chunky arrows hug closer between cards
+const ARROW_R = 315;
 
 const ARCS = [
-  { startDeg: -57, endDeg: -22 }, // Action -> Risk
+  { startDeg: -56, endDeg: -22 }, // Action -> Risk
   { startDeg: 14, endDeg: 47 },   // Risk -> Reward
-  { startDeg: 123, endDeg: 158 }, // Reward -> Repeat
+  { startDeg: 124, endDeg: 158 }, // Reward -> Repeat
   { startDeg: 194, endDeg: 227 }, // Repeat -> Action
 ];
 
-// Separated outline (#2B7540) and darker shadow (#1E5B30) to match the screenshot
+// Darker crisp outline (#1E5B30) + softer, slightly lighter drop shadow (#2B7540)
 const BRAND = {
   greenBase: '#3FA35B',
-  greenBorder: '#2B7540',
-  greenShadow: '#1E5B30',
+  greenBorder: '#1E5B30',
+  greenShadow: '#2B7540',
   greenText: '#1A4D2A',
   white: '#FFFFFF',
-  cardShadow: '7px 9px 0px #1E5B30',
-  textShadow: '7px 10px 0px #1E5B30',
-  subtitleShadow: '4px 6px 0px #1E5B30',
+  cardShadow: '7px 9px 0px #2B7540',
+  textShadow: '6px 9px 0px #2B7540',
+  subtitleShadow: '4px 6px 0px #2B7540',
 };
 
 function polarPoint(deg: number) {
@@ -139,7 +140,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Seamless White Fill, Solid Darker Offset Shadow */}
+      {/* True Circular SVG Arrows — Thicker Shaft, Compact Head, Darker Outline / Lighter Shadow */}
       <svg
         width={1080}
         height={1920}
@@ -170,46 +171,46 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Solid darker offset drop shadow (#1E5B30) */}
+              {/* Layer 1: Softer, lighter offset drop shadow (#2B7540) */}
               <g transform="translate(7, 9)">
                 <path
                   d={d}
                   fill="none"
                   stroke={BRAND.greenShadow}
-                  strokeWidth={36}
+                  strokeWidth={44}
                   strokeLinecap="butt"
                 />
                 <polygon
-                  points="42,0 -18,-34 -18,34"
+                  points="42,0 -16,-35 -16,35"
                   fill={BRAND.greenShadow}
                   transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
                 />
               </g>
 
-              {/* Layer 2: Outer green border (#2B7540) */}
+              {/* Layer 2: Darker crisp outer border (#1E5B30) */}
               <path
                 d={d}
                 fill="none"
                 stroke={BRAND.greenBorder}
-                strokeWidth={36}
+                strokeWidth={44}
                 strokeLinecap="butt"
               />
               <polygon
-                points="42,0 -18,-34 -18,34"
+                points="42,0 -16,-35 -16,35"
                 fill={BRAND.greenBorder}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
 
-              {/* Layer 3: Seamless white inner shaft + stroke-free triangle (no seam line) */}
+              {/* Layer 3: Seamless chunky white inner shaft + compact stroke-free triangle */}
               <path
                 d={d}
                 fill="none"
                 stroke={BRAND.white}
-                strokeWidth={24}
+                strokeWidth={32}
                 strokeLinecap="butt"
               />
               <polygon
-                points="33,0 -13,-26 -13,26"
+                points="34,0 -12,-28 -12,28"
                 fill={BRAND.white}
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
