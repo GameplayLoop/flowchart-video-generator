@@ -37,16 +37,14 @@ const NODE_POSITIONS = [
 
 const ARROW_R = 330;
 
-// Start angles tucked cleanly behind each card edge midpoint,
-// end angles stopping cleanly right at the next card edge
+// Matched symmetrically so 2->3 and 4->1 kiss the card edges just as closely as 1->2 and 3->4
 const ARCS = [
-  { startDeg: -64, endDeg: -26 }, // Action -> Risk
-  { startDeg: 8, endDeg: 43 },    // Risk -> Reward
-  { startDeg: 116, endDeg: 154 }, // Reward -> Repeat
-  { startDeg: 188, endDeg: 223 }, // Repeat -> Action
+  { startDeg: -64, endDeg: -26 }, // 1. Action -> 2. Risk
+  { startDeg: 8, endDeg: 48 },    // 2. Risk -> 3. Reward
+  { startDeg: 116, endDeg: 154 }, // 3. Reward -> 4. Repeat
+  { startDeg: 188, endDeg: 228 }, // 4. Repeat -> 1. Action
 ];
 
-// Crisp darker outline (#1E5B30) + softer, lighter drop shadow (#2B7540 / rgba)
 const BRAND = {
   greenBase: '#3FA35B',
   greenBorder: '#1E5B30',
@@ -141,7 +139,38 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         </div>
       </div>
 
-      {/* True Circular SVG Arrows — Aligned Tails, Larger Arrowheads, Lighter Shadow */}
+      {/* Layer 1: Card Drop Shadows ONLY (behind arrows so shadows never overlap arrowheads) */}
+      {safeSteps.map((_, i) => {
+        const pos = NODE_POSITIONS[i];
+        const appearFrame = i === 0 ? 0 : i * 30 - 2;
+        const bounce = spring({
+          frame: Math.max(0, frame - appearFrame),
+          fps,
+          config: { damping: 10, stiffness: 140, mass: 0.7 },
+        });
+        const opacity = frame >= appearFrame ? Math.min(1, bounce * 1.4) : 0;
+        const scale = frame >= appearFrame ? bounce : 0;
+
+        return (
+          <div
+            key={`shadow-${i}`}
+            style={{
+              position: 'absolute',
+              left: pos.x - HW,
+              top: pos.y - HH,
+              width: CARD_WIDTH,
+              height: CARD_HEIGHT,
+              borderRadius: 26,
+              backgroundColor: 'transparent',
+              boxShadow: BRAND.cardShadow,
+              opacity,
+              transform: `scale(${scale})`,
+            }}
+          />
+        );
+      })}
+
+      {/* Layer 2: Arrows (above card shadows, below card faces) */}
       <svg
         width={1080}
         height={1920}
@@ -172,7 +201,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
 
           return (
             <g key={i}>
-              {/* Layer 1: Softer, lighter offset drop shadow */}
+              {/* Arrow drop shadow */}
               <g transform="translate(8, 10)">
                 <path
                   d={d}
@@ -188,7 +217,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 />
               </g>
 
-              {/* Layer 2: Crisp darker outer border (#1E5B30) */}
+              {/* Outer dark green border */}
               <path
                 d={d}
                 fill="none"
@@ -202,7 +231,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
                 transform={`translate(${tip.x}, ${tip.y}) rotate(${angle})`}
               />
 
-              {/* Layer 3: Seamless chunky white inner shaft + larger stroke-free triangle */}
+              {/* Seamless white inner shaft + arrowhead */}
               <path
                 d={d}
                 fill="none"
@@ -220,7 +249,7 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
         })}
       </svg>
 
-      {/* Four Crisp White Loop Cards — Softer Drop Shadow */}
+      {/* Layer 3: Crisp White Loop Card Faces (no boxShadow here so they don't cover arrows) */}
       {safeSteps.map((step, i) => {
         const pos = NODE_POSITIONS[i];
 
@@ -253,7 +282,6 @@ export const FlowchartVideo: React.FC<FlowchartProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              boxShadow: BRAND.cardShadow,
               opacity,
               transform: `scale(${scale})`,
             }}
